@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ViewPath } from '../../types';
-import { ClipboardList, QrCode, AlertTriangle, CheckSquare, Network, Users, Package, Activity, DollarSign, Terminal, Factory, Wrench, ShieldCheck, Gauge } from 'lucide-react';
+import { ClipboardList, QrCode, AlertTriangle, CheckSquare, Network, Users, Package, Activity, DollarSign, Terminal, Factory, Wrench, ShieldCheck } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
 interface NavItem {

@@ -2,10 +2,11 @@ export type CompanyDirectoryEntry = {
   name: string;
   sector: string;
   activeWorkspace: boolean;
+  rut?: string;
 };
 
 export const COMPANY_DIRECTORY: CompanyDirectoryEntry[] = [
-  { name: 'ANDINA', sector: 'Manufactura industrial', activeWorkspace: true },
+  { name: 'ANDINA', sector: 'Manufactura industrial', activeWorkspace: true, rut: 'DEMO001' },
   { name: 'CODELCO', sector: 'Minería', activeWorkspace: false },
   { name: 'SQM', sector: 'Minería y litio', activeWorkspace: false },
   { name: 'ENAP', sector: 'Energía', activeWorkspace: false },

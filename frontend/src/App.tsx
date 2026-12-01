@@ -85,11 +85,16 @@ const SectionReveal = ({ children, className = '' }: {
 // --------------------------------------------------
 
 
-function Navbar({ onNavigate }: PublicProps) {
+function Navbar({
+  onNavigate,
+  session,
+  onLogout,
+}: PublicProps & { session?: Session | null; onLogout?: () => Promise<void> }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('inicio');
+  const [accountOpen, setAccountOpen] = useState(false);
 
-  const sections = [
+  const allSections = [
     ['Inicio', 'inicio'],
     ['Soluciones', 'soluciones'],
     ['Cómo funciona', 'como-funciona'],
@@ -97,181 +102,134 @@ function Navbar({ onNavigate }: PublicProps) {
     ['Planes', 'planes'],
     ['FAQ', 'faq']
   ];
+  const sections = session
+    ? allSections.filter(([label]) => label !== 'Planes')
+    : allSections;
 
-  // Detecta qué sección está viendo el usuario
+  const userName = String(session?.user.user_metadata?.full_name || session?.user.email?.split('@')[0] || 'Usuario');
+  const userEmail = session?.user.email || '';
+
   useEffect(() => {
     const observer = new IntersectionObserver(
-        (entries) => {
-          const visibleSections = entries
-              .filter(entry => entry.isIntersecting)
-              .sort(
-                  (a, b) =>
-                      b.intersectionRatio - a.intersectionRatio
-              );
-
-          if (visibleSections.length > 0) {
-            setActiveSection(visibleSections[0].target.id);
-          }
-        },
-        {
-          rootMargin: '-20% 0px -60% 0px',
-          threshold: [0, 0.1, 0.25, 0.5]
-        }
+      (entries) => {
+        const visibleSections = entries
+          .filter(entry => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visibleSections.length > 0) setActiveSection(visibleSections[0].target.id);
+      },
+      { rootMargin: '-20% 0px -60% 0px', threshold: [0, 0.1, 0.25, 0.5] }
     );
 
     sections.forEach(([, id]) => {
       const element = document.getElementById(id);
-
-      if (element) {
-        observer.observe(element);
-      }
+      if (element) observer.observe(element);
     });
-
     return () => observer.disconnect();
-  }, []);
+  }, [Boolean(session), session?.user.id]);
 
   const scrollTo = (id: string) => {
     setActiveSection(id);
     setMobileOpen(false);
-
-    document.getElementById(id)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
+    setAccountOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const signOut = async () => {
+    setAccountOpen(false);
+    setMobileOpen(false);
+    await onLogout?.();
+  };
+
+  const accountMenu = (
+    <div className="absolute right-0 top-full z-[90] mt-3 w-72 overflow-hidden rounded-2xl border border-white/15 bg-[#101a29] p-2 text-white shadow-2xl">
+      <div className="border-b border-white/10 px-4 py-4">
+        <p className="font-bold">{userName}</p>
+        <p className="mt-1 break-all text-xs text-slate-300">{userEmail}</p>
+      </div>
+      <button onClick={() => { setAccountOpen(false); onNavigate('account'); }} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white">
+        <User size={17}/> Mi perfil
+      </button>
+      <button onClick={() => scrollTo('software')} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white">
+        <LayoutDashboard size={17}/> Mis aplicaciones
+      </button>
+      <button onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-red-300 transition hover:bg-red-500/10 hover:text-red-200">
+        <LogOut size={17}/> Cerrar sesión
+      </button>
+    </div>
+  );
+
   return (
-      <header className="fixed top-0 inset-x-0 z-50 bg-gradient-to-r from-[#155eef] to-[#087eaa] backdrop-blur-xl border-b border-white/10 shadow-lg shadow-blue-950/10">
-        <div className="max-w-7xl mx-auto px-5 lg:px-8 h-[76px] flex items-center justify-between">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-gradient-to-r from-[#155eef] to-[#087eaa] shadow-lg shadow-blue-950/10 backdrop-blur-xl">
+      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 lg:px-8">
+        <button onClick={() => scrollTo('inicio')} className="flex cursor-pointer items-center gap-3 text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600"><Wrench size={22}/></div>
+          <span className="text-2xl font-bold tracking-tight">AMaint<span className="text-blue-300">.</span></span>
+        </button>
 
-          {/* LOGO */}
-          <button
-              onClick={() => scrollTo('inicio')}
-              className="flex items-center gap-3 text-white cursor-pointer"
-          >
-            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
-              <Wrench size={22} />
+        <nav className="hidden items-center gap-7 lg:flex">
+          {sections.map(([label, id]) => {
+            const isActive = activeSection === id;
+            return (
+              <button key={id} onClick={() => scrollTo(id)} aria-current={isActive ? 'location' : undefined}
+                className={`relative cursor-pointer py-2 text-sm font-medium transition-all duration-200 ${isActive ? 'text-blue-200' : 'text-slate-200 hover:text-white'}`}>
+                {label}
+                <span className={`absolute -bottom-1 left-0 h-0.5 rounded-full bg-white transition-all duration-300 ${isActive ? 'w-full opacity-100' : 'w-0 opacity-0'}`}/>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="hidden items-center gap-4 lg:flex">
+          {session ? (
+            <div className="relative">
+              <button onClick={() => setAccountOpen(open => !open)} aria-expanded={accountOpen}
+                className="flex items-center gap-3 rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-white transition hover:bg-white/20">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-blue-700"><User size={17}/></span>
+                <span className="max-w-[190px] text-left">
+                  <span className="block truncate text-xs font-bold">{userName}</span>
+                  <span className="block truncate text-[10px] text-blue-100">{userEmail}</span>
+                </span>
+                <Menu size={17}/>
+              </button>
+              {accountOpen && accountMenu}
             </div>
-
-            <span className="text-2xl font-bold tracking-tight">
-            AMaint<span className="text-blue-400">.</span>
-          </span>
-          </button>
-
-          {/* MENÚ ESCRITORIO */}
-          <nav className="hidden lg:flex items-center gap-7">
-            {sections.map(([label, id]) => {
-              const isActive = activeSection === id;
-
-              return (
-                  <button
-                      key={id}
-                      onClick={() => scrollTo(id)}
-                      aria-current={isActive ? 'location' : undefined}
-                      className={`
-                  relative py-2 text-sm font-medium cursor-pointer
-                  transition-all duration-200
-                  ${isActive
-                          ? 'text-blue-400'
-                          : 'text-slate-300 hover:text-white'
-                      }
-                `}
-                  >
-                    {label}
-
-                    <span
-                        className={`
-                    absolute left-0 -bottom-1 h-0.5 bg-blue-500 rounded-full
-                    transition-all duration-300
-                    ${isActive ? 'w-full opacity-100' : 'w-0 opacity-0'}
-                  `}
-                    />
-                  </button>
-              );
-            })}
-          </nav>
-
-          {/* ACCIONES */}
-          <div className="hidden lg:flex items-center gap-4">
-            <button
-                onClick={() => onNavigate('login')}
-                className="text-sm text-white hover:text-blue-300 transition cursor-pointer"
-            >
-              Iniciar sesión
-            </button>
-
-            <button
-                onClick={() => onNavigate('register')}
-                className="bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold px-5 py-3 rounded-lg transition flex items-center gap-2 cursor-pointer"
-            >
-              Crear cuenta <ArrowUpRight size={16} />
-            </button>
-          </div>
-
-          {/* BOTÓN MÓVIL */}
-          <button
-              className="lg:hidden text-white p-2 cursor-pointer"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
-          >
-            {mobileOpen ? <X /> : <Menu />}
-          </button>
+          ) : (
+            <>
+              <button onClick={() => onNavigate('login')} className="cursor-pointer text-sm text-white transition hover:text-blue-200">Iniciar sesión</button>
+              <button onClick={() => onNavigate('register')} className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500">Crear cuenta <ArrowUpRight size={16}/></button>
+            </>
+          )}
         </div>
 
-        {/* MENÚ MÓVIL */}
-        {mobileOpen && (
-            <div className="lg:hidden bg-[#101a29] border-t border-white/10 p-5 space-y-2">
+        <button className="cursor-pointer p-2 text-white lg:hidden" onClick={() => setMobileOpen(open => !open)} aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}>
+          {mobileOpen ? <X/> : <Menu/>}
+        </button>
+      </div>
 
-              {sections.map(([label, id]) => {
-                const isActive = activeSection === id;
-
-                return (
-                    <button
-                        key={id}
-                        onClick={() => scrollTo(id)}
-                        aria-current={isActive ? 'location' : undefined}
-                        className={`
-                  block w-full text-left py-3 px-4 rounded-lg
-                  text-sm font-medium cursor-pointer
-                  transition-all duration-200
-                  ${isActive
-                            ? 'bg-blue-600/20 text-blue-400 border-l-2 border-blue-500'
-                            : 'text-slate-200 hover:bg-white/5 hover:text-white'
-                        }
-                `}
-                    >
-                      {label}
-                    </button>
-                );
-              })}
-
-              <div className="border-t border-white/10 my-3" />
-
-              <button
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onNavigate('login');
-                  }}
-                  className="block w-full text-left text-white py-3 px-4 cursor-pointer hover:text-blue-300"
-              >
-                Iniciar sesión
-              </button>
-
-              <button
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onNavigate('register');
-                  }}
-                  className="w-full bg-blue-600 hover:bg-blue-500 text-white rounded-lg py-3 cursor-pointer transition"
-              >
-                Crear cuenta
-              </button>
-            </div>
-        )}
-      </header>
+      {mobileOpen && (
+        <div className="space-y-2 border-t border-white/10 bg-[#101a29] p-5 lg:hidden">
+          {sections.map(([label, id]) => (
+            <button key={id} onClick={() => scrollTo(id)} className={`block w-full rounded-lg px-4 py-3 text-left text-sm transition ${activeSection === id ? 'border-l-2 border-blue-400 bg-blue-600/20 text-blue-200' : 'text-slate-200 hover:bg-white/5 hover:text-white'}`}>{label}</button>
+          ))}
+          <div className="my-3 border-t border-white/10"/>
+          {session ? (
+            <>
+              <div className="px-4 py-2"><p className="font-semibold text-white">{userName}</p><p className="break-all text-xs text-slate-300">{userEmail}</p></div>
+              <button onClick={() => { setMobileOpen(false); onNavigate('account'); }} className="block w-full rounded-lg px-4 py-3 text-left text-sm text-white hover:bg-white/5">Mi perfil</button>
+              <button onClick={() => scrollTo('software')} className="block w-full rounded-lg px-4 py-3 text-left text-sm text-white hover:bg-white/5">Mis aplicaciones</button>
+              <button onClick={() => void signOut()} className="block w-full rounded-lg px-4 py-3 text-left text-sm font-semibold text-red-300 hover:bg-red-500/10">Cerrar sesión</button>
+            </>
+          ) : (
+            <>
+              <button onClick={() => { setMobileOpen(false); onNavigate('login'); }} className="block w-full rounded-lg px-4 py-3 text-left text-sm text-white hover:bg-white/5">Iniciar sesión</button>
+              <button onClick={() => { setMobileOpen(false); onNavigate('register'); }} className="w-full rounded-lg bg-blue-600 py-3 text-white transition hover:bg-blue-500">Crear cuenta</button>
+            </>
+          )}
+        </div>
+      )}
+    </header>
   );
 }
-
 
 // --------------------------------------------------
 // HERO
@@ -917,53 +875,51 @@ function FAQ() {
 // FOOTER
 // --------------------------------------------------
 
-function Footer({ onNavigate }: PublicProps) {
+function Footer({ onNavigate, isAuthenticated = false }: PublicProps & { isAuthenticated?: boolean }) {
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-      <footer className="bg-[#101a29] text-white pt-16 pb-8">
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-12 pb-14">
-            <div className="lg:col-span-2">
-              <div className="flex items-center gap-3 text-2xl font-bold">
-                <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
-                  <Wrench size={21} />
-                </div>
-                AMaint.
-              </div>
-              <p className="text-slate-400 mt-6 max-w-md leading-relaxed">
-                Tecnología para organizar, controlar y mejorar
-                la gestión del mantenimiento industrial.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="font-bold mb-5">Explorar</h3>
-              <div className="space-y-4 text-sm text-slate-400">
-                <button onClick={() => scrollTo('soluciones')} className="block hover:text-white">Soluciones</button>
-                <button onClick={() => scrollTo('beneficios')} className="block hover:text-white">Beneficios</button>
-                <button onClick={() => scrollTo('planes')} className="block hover:text-white">Planes</button>
-                <button onClick={() => scrollTo('faq')} className="block hover:text-white">Preguntas frecuentes</button>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="font-bold mb-5">Acceso</h3>
-              <div className="space-y-4 text-sm text-slate-400">
-                <button onClick={() => onNavigate('login')} className="block hover:text-white">Iniciar sesión</button>
-                <button onClick={() => onNavigate('register')} className="block hover:text-white">Crear cuenta</button>
-              </div>
+    <footer className="bg-[#101a29] pb-8 pt-16 text-white">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <div className="grid gap-12 border-b border-white/10 pb-14 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="lg:col-span-2">
+            <div className="flex items-center gap-3 text-2xl font-bold"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600"><Wrench size={21}/></div>AMaint.</div>
+            <p className="mt-6 max-w-md leading-relaxed text-slate-400">Tecnología para organizar, controlar y mejorar la gestión del mantenimiento industrial.</p>
+          </div>
+          <div>
+            <h3 className="mb-5 font-bold">Explorar</h3>
+            <div className="space-y-4 text-sm text-slate-400">
+              <button onClick={() => scrollTo('soluciones')} className="block hover:text-white">Soluciones</button>
+              <button onClick={() => scrollTo('beneficios')} className="block hover:text-white">Beneficios</button>
+              {!isAuthenticated && <button onClick={() => scrollTo('planes')} className="block hover:text-white">Planes</button>}
+              <button onClick={() => scrollTo('faq')} className="block hover:text-white">Preguntas frecuentes</button>
             </div>
           </div>
-
-          <div className="border-t border-white/10 pt-7 flex flex-col sm:flex-row justify-between gap-4 text-xs text-slate-500">
-            <p>© {new Date().getFullYear()} AMaint. Todos los derechos reservados.</p>
-            <p>Gestión inteligente de mantenimiento industrial.</p>
+          <div>
+            <h3 className="mb-5 font-bold">{isAuthenticated ? 'Mi espacio' : 'Acceso'}</h3>
+            <div className="space-y-4 text-sm text-slate-400">
+              {isAuthenticated ? (
+                <>
+                  <button onClick={() => scrollTo('software')} className="block hover:text-white">Software asignado</button>
+                  <button onClick={() => onNavigate('account')} className="block hover:text-white">Mi perfil</button>
+                </>
+              ) : (
+                <>
+                  <button onClick={() => onNavigate('login')} className="block hover:text-white">Iniciar sesión</button>
+                  <button onClick={() => onNavigate('register')} className="block hover:text-white">Crear cuenta</button>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </footer>
+        <div className="flex flex-col justify-between gap-4 pt-7 text-xs text-slate-500 sm:flex-row">
+          <p>© {new Date().getFullYear()} AMaint. Todos los derechos reservados.</p>
+          <p>Gestión inteligente de mantenimiento industrial.</p>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -1089,14 +1045,46 @@ function AuthScreen({ mode, onNavigate, selectedCompany, onCompanyChange }: {
 
     try {
       if (isLogin) {
-        await loginUser(email, password);
+        const authResult = await loginUser(email, password);
+        const companyOption = COMPANY_DIRECTORY.find(item => item.name === selectedCompany);
+
+        if (!companyOption?.rut || !companyOption.activeWorkspace) {
+          await supabase.auth.signOut();
+          throw new Error(`El espacio ${selectedCompany} todavía no está habilitado en esta demostración.`);
+        }
+
+        const { data: company, error: companyError } = await supabase
+          .from('empresa')
+          .select('id')
+          .eq('rut', companyOption.rut)
+          .eq('activo', true)
+          .maybeSingle();
+
+        if (companyError || !company) {
+          await supabase.auth.signOut();
+          throw new Error(companyError?.message || `No encontramos un espacio activo para ${selectedCompany}.`);
+        }
+
+        const { data: membership, error: membershipError } = await supabase
+          .from('usuario_empresa')
+          .select('id, rol')
+          .eq('usuario_id', authResult.user.id)
+          .eq('empresa_id', company.id)
+          .eq('activo', true)
+          .maybeSingle();
+
+        if (membershipError || !membership) {
+          await supabase.auth.signOut();
+          throw new Error(membershipError?.message || `La cuenta ${email} no está asociada a ${selectedCompany}. Solicita al administrador que te incorpore.`);
+        }
+
         onNavigate('dashboard');
       } else {
         const result = await registerUser(
             name,
             email,
             password,
-            selectedCompany
+            ''
         );
 
         if (result.session) {
@@ -1143,17 +1131,21 @@ function AuthScreen({ mode, onNavigate, selectedCompany, onCompanyChange }: {
           </p>
 
           <form onSubmit={handleSubmit}>
-            <label className="mb-2 block text-sm font-semibold text-slate-800">Empresa a la que deseas asociarte</label>
-            <select required value={selectedCompany} onChange={event => onCompanyChange(event.target.value)} className={`${inputClass} cursor-pointer`}>
-              {COMPANY_DIRECTORY.map(company => (
-                <option key={company.name} value={company.name}>
-                  {company.name} · {company.sector}{company.activeWorkspace ? ' · DISPONIBLE' : ' · CATÁLOGO'}
-                </option>
-              ))}
-            </select>
-            <p className="-mt-3 mb-5 text-xs leading-relaxed text-slate-500">
-              Seleccionar una empresa no concede acceso por sí solo. Los permisos dependen de una membresía aprobada por su administrador.
-            </p>
+            {isLogin && (
+              <>
+                <label className="mb-2 block text-sm font-semibold text-slate-800">Empresa</label>
+                <select required value={selectedCompany} onChange={event => onCompanyChange(event.target.value)} className={`${inputClass} cursor-pointer`}>
+                  {COMPANY_DIRECTORY.map(company => (
+                    <option key={company.name} value={company.name}>
+                      {company.name} · {company.sector}{company.activeWorkspace ? ' · ESPACIO ACTIVO' : ' · CATÁLOGO'}
+                    </option>
+                  ))}
+                </select>
+                <p className="-mt-3 mb-5 text-xs leading-relaxed text-slate-500">
+                  El correo debe tener una membresía activa en la empresa seleccionada. Elegir una empresa no concede permisos.
+                </p>
+              </>
+            )}
             {!isLogin && (
                 <>
                   <label className="block text-sm font-medium text-slate-800 mb-2">
@@ -1225,96 +1217,55 @@ function AccountDashboard({
   session,
   onLogout,
   selectedCompany,
-  onCompanyChange,
 }: PublicProps & {
   session: Session;
   onLogout: () => Promise<void>;
   selectedCompany: string;
-  onCompanyChange: (company: string) => void;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const userName = String(
     session.user.user_metadata?.full_name ||
     session.user.email?.split('@')[0] ||
     'Usuario'
   );
-  const userEmail = session.user.email || 'Correo no disponible';
-
-  const handleLogout = async () => {
-    setMenuOpen(false);
-    await onLogout();
-  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f3f9ff] via-white to-[#e7f4ff] text-slate-900">
-      <header className="sticky top-0 z-50 border-b border-sky-200/70 bg-gradient-to-r from-[#075985] via-[#1479b8] to-[#38a5d8] text-white shadow-lg shadow-sky-900/10">
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
-          <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-3 text-left">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><Wrench size={22}/></span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-xl font-extrabold tracking-wide">AMaint<span className="text-sky-200">.</span></span>
-              <span className="text-[11px] font-semibold tracking-wide text-sky-100">GESTIÓN INDUSTRIAL</span>
-            </span>
-          </button>
-          <div className="flex items-center gap-2">
-            <span className="hidden text-right sm:block">
-              <span className="block text-sm font-bold">{userName}</span>
-              <span className="block max-w-[230px] truncate text-xs text-sky-100">{userEmail}</span>
-            </span>
-            <button onClick={() => setMenuOpen(true)} aria-label="Abrir menú de usuario" aria-expanded={menuOpen} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-white/15 hover:bg-white/25">
-              <User size={20}/>
-            </button>
-            <button onClick={() => setMenuOpen(true)} aria-label="Abrir opciones de cuenta" className="rounded-lg p-2 hover:bg-white/15"><Menu size={18}/></button>
-          </div>
-        </div>
-      </header>
-
-      {menuOpen && (
-        <div className="fixed inset-0 z-[80]">
-          <button aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} className="absolute inset-0 bg-slate-950/45"/>
-          <aside className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col bg-white p-6 text-slate-900 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-5">
-              <div><p className="text-lg font-bold">Perfil AMaint</p><p className="text-xs text-slate-500">Sesión activa</p></div>
-              <button onClick={() => setMenuOpen(false)} aria-label="Cerrar menú" className="rounded-lg p-2 hover:bg-slate-100"><X/></button>
+    <div className="min-h-screen bg-white font-sans text-slate-900">
+      <Navbar onNavigate={onNavigate} session={session} onLogout={onLogout}/>
+      <main>
+        <section id="inicio" className="relative scroll-mt-20 overflow-hidden bg-[#101a29] pb-12 pt-36 text-white lg:pb-16 lg:pt-44">
+          <div className="absolute inset-0 opacity-15" style={{ backgroundImage: 'radial-gradient(#6480a5 1px, transparent 1px)', backgroundSize: '35px 35px' }}/>
+          <div className="absolute -right-32 -top-32 h-[500px] w-[500px] rounded-full bg-blue-600/20 blur-[110px]"/>
+          <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
+            <p className="text-xs font-bold tracking-[.2em] text-blue-300">ESPACIO EMPRESARIAL · {selectedCompany}</p>
+            <h1 className="mt-4 max-w-4xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Hola, {userName}.</h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              Bienvenido a AMaint. Tu espacio de trabajo reúne las aplicaciones y herramientas asignadas a tu rol dentro de la empresa.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3 text-xs font-semibold text-slate-300">
+              <span className="rounded-full border border-white/15 bg-white/5 px-4 py-2">Cuenta autenticada</span>
+              <span className="rounded-full border border-white/15 bg-white/5 px-4 py-2">{selectedCompany}</span>
+              <span className="rounded-full border border-white/15 bg-white/5 px-4 py-2">Aplicaciones según permisos</span>
             </div>
-            <div className="border-b border-slate-200 py-5">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-100 to-blue-100 text-blue-700"><User/></div>
-              <p className="font-bold">{userName}</p>
-              <p className="break-all text-xs text-slate-500">{userEmail}</p>
-              <p className="mt-3 text-xs font-semibold text-sky-800">Empresa seleccionada: {selectedCompany}</p>
-            </div>
-            <button onClick={() => { setMenuOpen(false); onNavigate('account'); }} className="mt-4 flex items-center gap-3 rounded-xl p-3 text-left text-sm font-semibold hover:bg-sky-50"><User size={18} className="text-blue-700"/> Mi perfil</button>
-            <button onClick={() => void handleLogout()} className="mt-auto flex items-center gap-3 border-t border-slate-200 pt-5 text-sm font-bold text-red-600 hover:text-red-700"><LogOut size={18}/> Cerrar sesión</button>
-          </aside>
-        </div>
-      )}
-
-      <main className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8 lg:py-14">
-        <section className="rounded-3xl border border-sky-100 bg-gradient-to-r from-white via-sky-50 to-blue-100/80 p-7 shadow-sm sm:p-10">
-          <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs font-extrabold tracking-[.2em] text-sky-800">ESPACIO DE TRABAJO · {selectedCompany}</p>
-              <h1 className="mt-3 text-3xl font-extrabold leading-tight text-slate-950 sm:text-4xl">Hola, {userName}</h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">Bienvenido a AMaint. Aquí encontrarás únicamente el software y las herramientas que tu empresa te ha asignado.</p>
-            </div>
-            <label className="block w-full max-w-sm text-xs font-bold tracking-wide text-slate-600">
-              EMPRESA / ESPACIO
-              <select value={selectedCompany} onChange={event => onCompanyChange(event.target.value)} className="mt-2 w-full rounded-xl border border-sky-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                {COMPANY_DIRECTORY.map(company => (
-                  <option key={company.name} value={company.name}>{company.name} · {company.sector}{company.activeWorkspace ? ' · ACTIVA' : ' · CATÁLOGO'}</option>
-                ))}
-              </select>
-              <span className="mt-2 block text-[11px] font-normal normal-case tracking-normal text-slate-500">ANDINA está habilitada en esta demostración. Las demás son empresas reales del catálogo referencial, sin acceso habilitado todavía.</span>
-            </label>
           </div>
         </section>
 
-        <WorkspaceLauncher
-          session={session}
-          selectedCompany={selectedCompany}
-          onNavigate={onNavigate}
-        />
+        <section className="bg-gradient-to-br from-[#eff8ff] via-white to-[#e5f3ff] py-14 sm:py-16">
+          <div className="mx-auto max-w-7xl px-5 lg:px-8">
+            <WorkspaceLauncher
+              session={session}
+              selectedCompany={selectedCompany}
+              onNavigate={onNavigate}
+            />
+          </div>
+        </section>
+
+        <Introduction/>
+        <Features/>
+        <HowItWorks/>
+        <Benefits/>
+        <FAQ/>
       </main>
+      <Footer onNavigate={onNavigate} isAuthenticated/>
     </div>
   );
 }
@@ -1430,16 +1381,15 @@ export default function App() {
 
       if (!nextSession) {
         setScreen(current =>
-            ['dashboard', 'account', 'subscription', 'application'].includes(current)
+            ['dashboard', 'account', 'subscription', 'application', 'production', 'admin'].includes(current)
                 ? 'home'
                 : current
         );
       } else {
-        setScreen(current =>
-            ['login', 'register', 'home'].includes(current)
-                ? 'dashboard'
-                : current
-        );
+        setScreen(current => {
+          if (['login', 'register'].includes(current)) return current;
+          return current === 'home' ? 'dashboard' : current;
+        });
       }
     });
 
@@ -1525,8 +1475,8 @@ export default function App() {
   }, [authLoading, screen, session]);
 
   // Una sesión activa siempre vuelve al menú de usuario, nunca al login público.
-  if (session && ['home', 'login', 'register'].includes(screen)) {
-    return <AccountDashboard onNavigate={setScreen} session={session} onLogout={logoutUser} selectedCompany={selectedCompany} onCompanyChange={setSelectedCompany} />;
+  if (session && screen === 'home') {
+    return <AccountDashboard onNavigate={setScreen} session={session} onLogout={logoutUser} selectedCompany={selectedCompany} />;
   }
 
   // Pantalla de carga.
@@ -1576,7 +1526,6 @@ export default function App() {
         session={session}
         onLogout={logoutUser}
         selectedCompany={selectedCompany}
-        onCompanyChange={setSelectedCompany}
       />
     );
   }

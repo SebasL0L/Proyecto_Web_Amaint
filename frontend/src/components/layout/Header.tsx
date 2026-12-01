@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { supabase } from '../../lib/supabase';
-import { QrCode, RefreshCw, Clock, Layers, Menu, X, UserRound, LogOut, Building2, Settings, ChevronRight } from 'lucide-react';
+import { QrCode, RefreshCw, Clock, Layers, Menu, X, UserRound, LogOut, Building2, Settings, ChevronRight, ArrowLeft } from 'lucide-react';
 
 export const Header: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspaceHome }) => {
   const { setCurrentView, isSyncing, triggerManualSync } = useApp();
@@ -39,18 +39,23 @@ export const Header: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspace
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#eaf5ff] via-white to-[#dff1ff] border-b border-sky-200/70 text-slate-800 shadow-sm">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-gradient-to-r from-[#155eef] to-[#087eaa] text-white shadow-lg shadow-blue-950/10">
         <div className="px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shrink-0 shadow-md shadow-sky-900/15"><Building2 className="w-6 h-6 text-white" /></div>
             <div className="min-w-0">
               <div className="font-extrabold text-lg tracking-wide truncate">AMaint</div>
-              <p className="text-xs text-sky-700 font-semibold truncate">{company} · Gestión de mantenimiento</p>
+              <p className="text-xs text-blue-100 font-semibold truncate">{company} · Gestión de mantenimiento</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {onWorkspaceHome && (
+              <button onClick={onWorkspaceHome} className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-bold text-blue-700 shadow-sm transition hover:bg-blue-50">
+                <ArrowLeft className="h-4 w-4"/> <span className="hidden sm:inline">Volver al menú usuario</span><span className="sm:hidden">Menú</span>
+              </button>
+            )}
             <span className="hidden sm:flex items-center gap-1.5 text-xs text-on-surface-variant"><Clock className="w-3.5 h-3.5" />{time} CLT</span>
-            <button onClick={() => setDrawerOpen(true)} aria-label="Abrir menú de usuario" className="flex items-center gap-2 p-2 rounded-xl hover:bg-sky-100 border border-sky-200/80"><UserRound className="w-5 h-5" /><span className="hidden lg:block text-left"><span className="block text-xs font-semibold">{displayName}</span><span className="block text-[10px] text-on-surface-variant">{role}</span></span><Menu className="w-4 h-4" /></button>
+            <button onClick={() => setDrawerOpen(true)} aria-label="Abrir menú de usuario" className="flex items-center gap-2 p-2 rounded-xl hover:bg-white/15 border border-white/20"><UserRound className="w-5 h-5" /><span className="hidden lg:block text-left"><span className="block text-xs font-semibold">{displayName}</span><span className="block text-[10px] text-blue-100">{role}</span></span><Menu className="w-4 h-4" /></button>
           </div>
         </div>
       </header>

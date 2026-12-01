@@ -120,7 +120,7 @@ export const WorkspaceLauncher: React.FC<Props> = ({ session, selectedCompany, o
             const Icon = isProduction ? Factory : Wrench;
             const description = isProduction
               ? 'Consulta las áreas, líneas y equipos que forman parte de la operación productiva.'
-              : 'Órdenes, incidencias, activos, repuestos, indicadores y simulación industrial.';
+              : 'Órdenes, incidencias, activos, repuestos e indicadores de mantenimiento.';
             return (
               <button
                 key={application.codigo}
