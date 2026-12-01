@@ -8,7 +8,10 @@ export type ViewPath =
   | 'bodega-repuestos'
   | 'sincronizacion-logs'
   | 'kpis-confiabilidad'
-  | 'costos-disponibilidad';
+  | 'costos-disponibilidad'
+  | 'simulador-industrial'
+  | 'administracion-empresa'
+  | 'produccion-industrial';
 
 export type PriorityLevel = 'critical' | 'high' | 'medium' | 'low';
 export type OTStatus = 'pending' | 'in_progress' | 'completed';

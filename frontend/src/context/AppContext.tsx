@@ -55,8 +55,8 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentView, setCurrentView] = useState<ViewPath>('mis-ots-dashboard');
+export const AppProvider: React.FC<{ children: React.ReactNode; initialView?: ViewPath }> = ({ children, initialView }) => {
+  const [currentView, setCurrentView] = useState<ViewPath>(initialView ?? 'mis-ots-dashboard');
   const [selectedAssetCode, setSelectedAssetCode] = useState<string>('');
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>(INITIAL_WORK_ORDERS);
   const [technicians, setTechnicians] = useState<Technician[]>(INITIAL_TECHNICIANS);

@@ -1019,7 +1019,7 @@ const MainContent: React.FC = () => {
   };
   return (
     <div className="min-h-screen bg-surface text-on-surface flex flex-col font-sans">
-      <Header />
+      <Header onWorkspaceHome={onWorkspaceHome} />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar />
         <main className="flex-1 overflow-y-auto bg-surface-container-lowest/30">{renderCurrentView()}</main>
@@ -1124,12 +1124,12 @@ function AuthScreen({ mode, onNavigate }: {
                          className={inputClass} placeholder="Tu nombre" />
 
                   <label className="block text-sm font-medium text-slate-800 mb-2">
-                    Empresa
+                    Empresa (opcional)
                   </label>
-                  <input required value={company}
+                  <input value={company}
                          onChange={e => setCompany(e.target.value)}
                          className={inputClass}
-                         placeholder="Nombre de tu empresa" />
+                         placeholder="Podrás solicitar acceso a una empresa después" />
                 </>
             )}
 

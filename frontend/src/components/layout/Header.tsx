@@ -3,7 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { supabase } from '../../lib/supabase';
 import { QrCode, RefreshCw, Clock, Layers, Menu, X, UserRound, LogOut, Building2, Settings, ChevronRight } from 'lucide-react';
 
-export const Header: React.FC = () => {
+export const Header: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspaceHome }) => {
   const { setCurrentView, isSyncing, triggerManualSync } = useApp();
   const [time, setTime] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -61,6 +61,7 @@ export const Header: React.FC = () => {
           <div className="py-5 border-b border-outline/15"><div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3"><UserRound /></div><p className="font-semibold">{displayName}</p><p className="text-xs text-on-surface-variant break-all">{email}</p><div className="mt-3 text-xs rounded-lg bg-primary/10 text-primary px-3 py-2">{company} · {role}</div></div>
           <nav className="py-4 space-y-1">
             <button onClick={() => { setDrawerOpen(false); setCurrentView('jerarquia-de-activos'); }} className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-container text-sm"><span className="flex items-center gap-3"><Building2 className="w-4 h-4" /> Estructura industrial</span><ChevronRight className="w-4 h-4" /></button>
+            <button onClick={() => { setDrawerOpen(false); onWorkspaceHome?.(); }} className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-container text-sm"><span className="flex items-center gap-3"><Building2 className="w-4 h-4" /> Mis aplicaciones</span><ChevronRight className="w-4 h-4" /></button>
             <button onClick={() => { setDrawerOpen(false); setCurrentView('mis-ots-dashboard'); }} className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-container text-sm"><span className="flex items-center gap-3"><Settings className="w-4 h-4" /> Panel de trabajo</span><ChevronRight className="w-4 h-4" /></button>
           </nav>
           <div className="mt-auto border-t border-outline/15 pt-4"><button onClick={() => void signOut()} className="w-full flex items-center gap-3 p-3 rounded-xl text-error hover:bg-error/10 text-sm font-semibold"><LogOut className="w-4 h-4" /> Cerrar sesión</button></div>

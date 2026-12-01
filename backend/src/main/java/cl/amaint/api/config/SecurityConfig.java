@@ -1,4 +1,3 @@
-
 package cl.amaint.api.config;
 
 import org.springframework.context.annotation.Bean;
@@ -19,65 +18,36 @@ import java.util.List;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
-
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
-
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
-                )
-
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                HttpMethod.OPTIONS, "/**"
-                        ).permitAll()
-
-                        .requestMatchers(
-                                "/api/empresas/**"
-                        ).authenticated()
-
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated()
                 )
-
-                .oauth2ResourceServer(oauth ->
-                        oauth.jwt(Customizer.withDefaults())
-                );
+                .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
 
         return http.build();
     }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-
         CorsConfiguration config = new CorsConfiguration();
-
-        config.setAllowedOrigins(
-                List.of("http://localhost:5173")
-        );
-
-        config.setAllowedMethods(
-                List.of(
-                        "GET", "POST", "PUT",
-                        "PATCH", "DELETE", "OPTIONS"
-                )
-        );
-
-        config.setAllowedHeaders(
-                List.of("Authorization", "Content-Type")
-        );
-
+        config.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "https://amaint.vercel.app",
+                "https://amaint-sebasl0l.vercel.app",
+                "https://amaint-git-main-sebasl0l.vercel.app"
+        ));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         config.setAllowCredentials(true);
+        config.setMaxAge(3600L);
 
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
-
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
-
         return source;
     }
 }
