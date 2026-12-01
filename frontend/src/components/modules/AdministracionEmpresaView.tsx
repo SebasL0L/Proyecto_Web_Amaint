@@ -113,7 +113,10 @@ export const AdministracionEmpresaView: React.FC<{ onBack: () => void }> = ({ on
               <div className="space-y-4">{data.members.map(member => {
                 const draft = drafts[member.membershipId] ?? { role: member.role, areaIds: [], applicationCodes: [] };
                 return <article key={member.membershipId} className="rounded-xl border border-outline/15 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-bold text-on-surface">{member.name}</h3><p className="text-xs text-on-surface-variant">{member.email || member.userId}</p></div><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${member.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>{member.active ? 'ACTIVO' : 'INACTIVO'}</span></div>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><div>
+                    <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold text-on-surface">{member.name}</h3>{member.email?.endsWith('@andina-demo.test') && <span className="rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-violet-700">DEMO</span>}</div>
+                    <p className="text-xs text-on-surface-variant">{member.email || member.userId}</p>
+                  </div><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${member.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>{member.active ? 'ACTIVO' : 'INACTIVO'}</span></div>
                   <div className="mt-4 grid gap-4 lg:grid-cols-3">
                     <label className="text-xs font-semibold text-on-surface-variant">Rol
                       <select value={draft.role} onChange={event => updateDraft(member.membershipId,{role:event.target.value})} className="mt-1.5 w-full rounded-lg border border-outline/20 bg-white p-2.5 text-sm text-on-surface">{roleOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
