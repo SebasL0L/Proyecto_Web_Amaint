@@ -57,6 +57,27 @@ export const WorkspaceLauncher: React.FC<Props> = ({ session, selectedCompany, o
 
   return (
     <section id="software" className="scroll-mt-24">
+      {membership && (
+        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-blue-100 bg-gradient-to-r from-white to-blue-50 p-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><Activity className="h-5 w-5"/></div>
+          <div>
+            <p className="text-[10px] font-extrabold tracking-[.18em] text-blue-700">RECOMENDACIÓN PARA TU ROL</p>
+            <p className="mt-1 text-sm font-semibold text-slate-900">{roleLabel(membership.role)}</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              {membership.role === 'ADMIN_EMPRESA'
+                ? 'Revisa las solicitudes de acceso y confirma que cada trabajador tenga asignadas solo las áreas y aplicaciones que necesita.'
+                : membership.role === 'SUPERVISOR'
+                ? 'Prioriza las incidencias críticas, distribuye la carga de trabajo y verifica que cada intervención termine con su checklist.'
+                : membership.role === 'TECNICO'
+                ? 'Registra el hallazgo antes de intervenir, documenta el trabajo realizado y completa el checklist antes de liberar el equipo.'
+                : membership.role === 'PRODUCCION'
+                ? 'Comunica las detenciones de línea con hora, equipo y causa para que mantenimiento pueda responder con trazabilidad.'
+                : 'Compara disponibilidad, detenciones y tiempos de reparación por área antes de definir prioridades operacionales.'}
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-bold tracking-[.2em] text-sky-700">APLICACIONES ASIGNADAS</p>
@@ -120,7 +141,7 @@ export const WorkspaceLauncher: React.FC<Props> = ({ session, selectedCompany, o
             const Icon = isProduction ? Factory : Wrench;
             const description = isProduction
               ? 'Consulta las áreas, líneas y equipos que forman parte de la operación productiva.'
-              : 'Órdenes, incidencias, activos, repuestos e indicadores de mantenimiento.';
+              : 'Órdenes, incidencias, activos, repuestos, indicadores y simulación industrial.';
             return (
               <button
                 key={application.codigo}

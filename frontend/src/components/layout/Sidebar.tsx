@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ViewPath } from '../../types';
-import { ClipboardList, QrCode, AlertTriangle, CheckSquare, Network, Users, Package, Activity, DollarSign, Terminal, Factory, Wrench, ShieldCheck } from 'lucide-react';
+import { ClipboardList, QrCode, AlertTriangle, CheckSquare, Network, Users, Package, Activity, DollarSign, Terminal, Factory, Wrench, ShieldCheck, Gauge } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
 interface NavItem {
@@ -55,7 +55,6 @@ export const Sidebar: React.FC = () => {
       { id: 'kpis-confiabilidad', label: 'Indicadores', icon: Activity, roles: ['ADMIN_EMPRESA','SUPERVISOR','JEFATURA'] },
       { id: 'costos-disponibilidad', label: 'Costos y disponibilidad', icon: DollarSign, roles: ['ADMIN_EMPRESA','JEFATURA'] },
       { id: 'sincronizacion-logs', label: 'Actividad y sincronización', icon: Terminal, roles: ['ADMIN_EMPRESA','SUPERVISOR','JEFATURA'] },
-      { id: 'simulador-industrial', label: 'Simulador industrial', icon: Gauge, roles: ['ADMIN_EMPRESA','SUPERVISOR','JEFATURA'] },
       { id: 'administracion-empresa', label: 'Administrar empresa', icon: ShieldCheck, roles: ['ADMIN_EMPRESA'] },
       { id: 'produccion-industrial', label: 'Producción', icon: Factory, roles: ['ADMIN_EMPRESA','PRODUCCION'] },
     ];
