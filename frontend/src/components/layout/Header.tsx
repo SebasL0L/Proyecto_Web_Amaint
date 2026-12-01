@@ -22,13 +22,13 @@ export const Header: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspace
       if (!active || !data.user) return;
       const user = data.user;
       setEmail(user.email ?? 'Correo no disponible');
-      setDisplayName('ANDINA');
+      setDisplayName(String(user.user_metadata?.full_name || user.email?.split('@')[0] || 'Usuario'));
       const { data: memberships } = await supabase.from('usuario_empresa').select('empresa_id, rol').eq('usuario_id', user.id).eq('activo', true).limit(1);
       const membership = memberships?.[0];
       if (membership && active) {
         setRole(String(membership.rol).replaceAll('_', ' '));
         const { data: companyData } = await supabase.from('empresa').select('razon_social, nombre_comercial').eq('id', membership.empresa_id).maybeSingle();
-        if (active && companyData) setCompany('ANDINA');
+        if (active && companyData) setCompany(companyData.nombre_comercial || companyData.razon_social || 'Empresa');
       }
     };
     void loadIdentity();

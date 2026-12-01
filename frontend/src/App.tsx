@@ -28,6 +28,11 @@ import { loginUser, registerUser, logoutUser } from './lib/auth';
 import { setAccessTokenProvider } from './api';
 import { supabase } from './lib/supabase';
 import type { Session } from '@supabase/supabase-js';
+import { WorkspaceLauncher } from './components/layout/WorkspaceLauncher';
+import { ProduccionView } from './components/modules/ProduccionView';
+import { AdministracionEmpresaView } from './components/modules/AdministracionEmpresaView';
+import { SimuladorIndustrialView } from './components/modules/SimuladorIndustrialView';
+import { COMPANY_DIRECTORY, ACTIVE_COMPANY_NAME } from './data/companyCatalog';
 // --------------------------------------------------
 // TIPOS
 // --------------------------------------------------
@@ -39,7 +44,9 @@ type Screen =
     | 'dashboard'
     | 'account'
     | 'subscription'
-    | 'application';
+    | 'application'
+    | 'production'
+    | 'admin';
 
 type PublicProps = {
   onNavigate: (screen: Screen) => void;
@@ -1000,23 +1007,44 @@ const PendingDataView: React.FC<{ title: string; description: string }> = ({ tit
   </div>
 );
 
-const MainContent: React.FC = () => {
-  const { currentView } = useApp();
+const DemoDataNotice: React.FC = () => (
+  <div className="mx-auto max-w-7xl px-5 pt-5 sm:px-7">
+    <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
+      <strong>Datos de demostración:</strong> este módulo utiliza información local de ejemplo. Sus cambios no representan movimientos reales de ANDINA ni se guardan como operaciones reales en Supabase.
+    </div>
+  </div>
+);
+
+const DemoModule: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <>
+    <DemoDataNotice />
+    {children}
+  </>
+);
+
+const MainContent: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspaceHome }) => {
+  const { currentView, setCurrentView } = useApp();
+
   const renderCurrentView = () => {
     switch (currentView) {
       case 'jerarquia-de-activos': return <JerarquiaActivosView />;
-      case 'mis-ots-dashboard': return <PendingDataView title="Órdenes de trabajo" description="Consulta y seguimiento de órdenes de mantenimiento de la empresa." />;
-      case 'escaner-qr-activos': return <PendingDataView title="Identificación de activos" description="Consulta de activos registrados para localizar equipos y sus componentes." />;
-      case 'reportar-falla': return <PendingDataView title="Reportar incidencia" description="Registro de fallas operacionales asociadas a un activo de la empresa." />;
-      case 'checklist-cierre': return <PendingDataView title="Checklist de intervención" description="Verificación y cierre de trabajos de mantenimiento." />;
-      case 'asignacion-de-ots': return <PendingDataView title="Asignación de trabajos" description="Asignación de órdenes a usuarios y técnicos autorizados." />;
-      case 'bodega-repuestos': return <PendingDataView title="Inventario y repuestos" description="Control de existencias, movimientos y solicitudes de materiales." />;
-      case 'sincronizacion-logs': return <PendingDataView title="Actividad y sincronización" description="Historial de operaciones y sincronización de datos." />;
-      case 'kpis-confiabilidad': return <PendingDataView title="Indicadores de confiabilidad" description="Indicadores calculados a partir de órdenes y eventos reales." />;
-      case 'costos-disponibilidad': return <PendingDataView title="Costos y disponibilidad" description="Análisis basado en costos y tiempos de operación registrados." />;
+      case 'mis-ots-dashboard': return <DemoModule><MisOTsView /></DemoModule>;
+      case 'escaner-qr-activos': return <DemoModule><EscanerQRView /></DemoModule>;
+      case 'reportar-falla': return <DemoModule><ReportarFallaView /></DemoModule>;
+      case 'checklist-cierre': return <DemoModule><ChecklistCierreView /></DemoModule>;
+      case 'asignacion-de-ots': return <DemoModule><AsignacionOTsView /></DemoModule>;
+      case 'bodega-repuestos': return <DemoModule><BodegaRepuestosView /></DemoModule>;
+      case 'sincronizacion-logs':
+        return <PendingDataView title="Actividad y sincronización" description="La sincronización offline y su bitácora persistente están planificadas; esta vista no simula transacciones reales." />;
+      case 'kpis-confiabilidad': return <DemoModule><KpisConfiabilidadView /></DemoModule>;
+      case 'costos-disponibilidad': return <DemoModule><CostosDisponibilidadView /></DemoModule>;
+      case 'simulador-industrial': return <SimuladorIndustrialView />;
+      case 'administracion-empresa': return <AdministracionEmpresaView onBack={() => onWorkspaceHome?.()} />;
+      case 'produccion-industrial': return <ProduccionView onBack={() => onWorkspaceHome?.()} />;
       default: return <JerarquiaActivosView />;
     }
   };
+
   return (
     <div className="min-h-screen bg-surface text-on-surface flex flex-col font-sans">
       <Header onWorkspaceHome={onWorkspaceHome} />
@@ -1037,14 +1065,15 @@ const MainContent: React.FC = () => {
 
 
 
-function AuthScreen({ mode, onNavigate }: {
+function AuthScreen({ mode, onNavigate, selectedCompany, onCompanyChange }: {
   mode: 'login' | 'register';
   onNavigate: (screen: Screen) => void;
+  selectedCompany: string;
+  onCompanyChange: (company: string) => void;
 }) {
   const isLogin = mode === 'login';
 
   const [name, setName] = useState('');
-  const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -1067,7 +1096,7 @@ function AuthScreen({ mode, onNavigate }: {
             name,
             email,
             password,
-            company
+            selectedCompany
         );
 
         if (result.session) {
@@ -1114,6 +1143,17 @@ function AuthScreen({ mode, onNavigate }: {
           </p>
 
           <form onSubmit={handleSubmit}>
+            <label className="mb-2 block text-sm font-semibold text-slate-800">Empresa a la que deseas asociarte</label>
+            <select required value={selectedCompany} onChange={event => onCompanyChange(event.target.value)} className={`${inputClass} cursor-pointer`}>
+              {COMPANY_DIRECTORY.map(company => (
+                <option key={company.name} value={company.name}>
+                  {company.name} · {company.sector}{company.activeWorkspace ? ' · DISPONIBLE' : ' · CATÁLOGO'}
+                </option>
+              ))}
+            </select>
+            <p className="-mt-3 mb-5 text-xs leading-relaxed text-slate-500">
+              Seleccionar una empresa no concede acceso por sí solo. Los permisos dependen de una membresía aprobada por su administrador.
+            </p>
             {!isLogin && (
                 <>
                   <label className="block text-sm font-medium text-slate-800 mb-2">
@@ -1123,13 +1163,7 @@ function AuthScreen({ mode, onNavigate }: {
                          onChange={e => setName(e.target.value)}
                          className={inputClass} placeholder="Tu nombre" />
 
-                  <label className="block text-sm font-medium text-slate-800 mb-2">
-                    Empresa (opcional)
-                  </label>
-                  <input value={company}
-                         onChange={e => setCompany(e.target.value)}
-                         className={inputClass}
-                         placeholder="Podrás solicitar acceso a una empresa después" />
+
                 </>
             )}
 
@@ -1189,45 +1223,100 @@ function AuthScreen({ mode, onNavigate }: {
 function AccountDashboard({
   onNavigate,
   session,
-  onLogout
-}: PublicProps & { session: Session; onLogout: () => Promise<void> }) {
+  onLogout,
+  selectedCompany,
+  onCompanyChange,
+}: PublicProps & {
+  session: Session;
+  onLogout: () => Promise<void>;
+  selectedCompany: string;
+  onCompanyChange: (company: string) => void;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [companyName, setCompanyName] = useState('Cuenta personal');
-  const [companyRole, setCompanyRole] = useState('Sin membresía empresarial');
-  useEffect(() => { let active = true; const loadMembership = async () => { const { data: memberships } = await supabase.from('usuario_empresa').select('empresa_id, rol').eq('usuario_id', session.user.id).eq('activo', true).limit(1); const membership = memberships?.[0]; if (!membership || !active) return; setCompanyRole(String(membership.rol || 'Usuario').replaceAll('_', ' ')); const { data: company } = await supabase.from('empresa').select('razon_social, nombre_comercial').eq('id', membership.empresa_id).maybeSingle(); if (active && company) setCompanyName(company.nombre_comercial || company.razon_social || 'Empresa'); }; void loadMembership(); return () => { active = false; }; }, [session.user.id]);
-  const userName = 'ANDINA';
-  const userEmail = session.user.email || '';
-  const options = [
-    [User, 'Mi cuenta', 'account'],
-    [CreditCard, 'Planes y suscripciones', 'subscription'],
-    [LayoutDashboard, 'Mi espacio de trabajo', 'application']
-  ] as const;
-  const handleNavigate = (destination: Screen) => { setMenuOpen(false); onNavigate(destination); };
-  const handleLogout = async () => { setMenuOpen(false); await onLogout(); };
+  const userName = String(
+    session.user.user_metadata?.full_name ||
+    session.user.email?.split('@')[0] ||
+    'Usuario'
+  );
+  const userEmail = session.user.email || 'Correo no disponible';
 
-  return <div className="min-h-screen bg-gradient-to-br from-[#f3f9ff] via-white to-[#e6f4ff] text-slate-900">
-    <header className="bg-gradient-to-r from-[#075985] via-[#1479b8] to-[#38a5d8] text-white shadow-lg shadow-sky-900/15">
-      <div className="max-w-7xl mx-auto px-5 py-4 flex justify-between items-center">
-        <button onClick={() => handleNavigate('home')} className="flex items-center gap-3 text-2xl font-bold"><span className="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center"><Building2 size={22}/></span><span className="flex flex-col items-start leading-tight"><span className="text-xl font-extrabold tracking-wide">ANDINA</span><span className="text-[11px] text-sky-100 font-semibold tracking-wide">AMaint · GESTIÓN INDUSTRIAL</span></span></button>
-        <button onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} className="flex items-center gap-3 border border-white/20 rounded-xl px-4 py-2 hover:bg-white/10 transition"><span className="w-9 h-9 rounded-full bg-white text-[#145b46] flex items-center justify-center"><User size={19}/></span><span className="hidden sm:block text-left"><span className="block text-sm font-semibold">{userName}</span><span className="block text-xs text-emerald-100">{userEmail}</span></span><Menu size={18}/></button>
-      </div>
-    </header>
-    {menuOpen && <div className="fixed inset-0 z-[80]"><button aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} className="absolute inset-0 bg-slate-950/50"/><aside className="absolute right-0 top-0 h-full w-full max-w-sm bg-white shadow-2xl p-6 flex flex-col animate-in slide-in-from-right duration-200">
-      <div className="flex justify-between items-center pb-5 border-b border-slate-200"><div><p className="font-bold text-lg">Mi espacio AMaint</p><p className="text-xs text-slate-500">Cuenta y servicios</p></div><button onClick={() => setMenuOpen(false)} aria-label="Cerrar menú" className="p-2 rounded-lg hover:bg-slate-100"><X/></button></div>
-      <div className="py-5 border-b border-slate-200"><div className="w-12 h-12 rounded-full bg-gradient-to-br from-sky-100 to-blue-100 text-sky-700 flex items-center justify-center mb-3"><User/></div><p className="font-semibold">{userName}</p><p className="text-xs text-slate-500 break-all">{userEmail}</p><p className="text-xs text-slate-500 mt-2">{companyName} · {companyRole}</p></div>
-      <nav className="py-4 space-y-1">{options.map(([Icon,label,destination]) => <button key={destination} onClick={() => handleNavigate(destination)} className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-[#edf6f1] text-sm text-left"><span className="flex items-center gap-3"><Icon size={18} className="text-[#155eef]"/>{label}</span><ChevronRight size={17} className="text-slate-400"/></button>)}</nav>
-      <button onClick={() => void handleLogout()} className="mt-auto w-full flex items-center gap-3 p-3 rounded-xl border-t border-slate-200 pt-5 text-red-600 hover:bg-red-50 text-sm font-semibold"><LogOut size={18}/>Cerrar sesión</button>
-    </aside></div>}
-    <main className="max-w-7xl mx-auto px-5 py-14">
-      <section className="rounded-3xl border border-sky-100 bg-gradient-to-r from-white via-sky-50 to-blue-100/70 p-7 md:p-10 shadow-sm shadow-sky-900/5">
-      <p className="text-sky-700 font-bold text-xs tracking-[.2em]">ESPACIO EMPRESARIAL · ANDINA</p>
-      <h1 className="text-3xl md:text-4xl font-extrabold mt-3">Bienvenido a ANDINA</h1>
-      <p className="text-slate-600 mt-3">AMaint · Plataforma de gestión de mantenimiento industrial.</p>
-      <p className="text-slate-500 text-sm mt-2">Sesión activa: {userEmail}. Organización: {companyName}.</p>
-      </section>
-      <div className="grid md:grid-cols-3 gap-6 mt-12">{options.map(([Icon,title,destination]) => <button key={destination} onClick={() => handleNavigate(destination)} className="bg-white/90 border border-sky-100 rounded-2xl p-8 text-left hover:border-sky-300 hover:shadow-xl hover:shadow-sky-900/5 transition"><div className="w-12 h-12 rounded-xl bg-[#dbeafe] text-[#155eef] flex items-center justify-center"><Icon size={23}/></div><h2 className="text-xl font-bold mt-6">{title}</h2><p className="text-sm text-slate-500 mt-3">{destination === 'account' ? 'Consulta tus datos personales y correo de acceso.' : destination === 'subscription' ? 'Consulta las modalidades comerciales de AMaint.' : 'Ingresa a las herramientas de mantenimiento de tu empresa.'}</p><p className="text-sm text-[#155eef] font-semibold mt-7">Acceder <ArrowRight className="inline" size={16}/></p></button>)}</div>
-    </main>
-  </div>;
+  const handleLogout = async () => {
+    setMenuOpen(false);
+    await onLogout();
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#f3f9ff] via-white to-[#e7f4ff] text-slate-900">
+      <header className="sticky top-0 z-50 border-b border-sky-200/70 bg-gradient-to-r from-[#075985] via-[#1479b8] to-[#38a5d8] text-white shadow-lg shadow-sky-900/10">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
+          <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-3 text-left">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><Wrench size={22}/></span>
+            <span className="flex flex-col leading-tight">
+              <span className="text-xl font-extrabold tracking-wide">AMaint<span className="text-sky-200">.</span></span>
+              <span className="text-[11px] font-semibold tracking-wide text-sky-100">GESTIÓN INDUSTRIAL</span>
+            </span>
+          </button>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-right sm:block">
+              <span className="block text-sm font-bold">{userName}</span>
+              <span className="block max-w-[230px] truncate text-xs text-sky-100">{userEmail}</span>
+            </span>
+            <button onClick={() => setMenuOpen(true)} aria-label="Abrir menú de usuario" aria-expanded={menuOpen} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-white/15 hover:bg-white/25">
+              <User size={20}/>
+            </button>
+            <button onClick={() => setMenuOpen(true)} aria-label="Abrir opciones de cuenta" className="rounded-lg p-2 hover:bg-white/15"><Menu size={18}/></button>
+          </div>
+        </div>
+      </header>
+
+      {menuOpen && (
+        <div className="fixed inset-0 z-[80]">
+          <button aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} className="absolute inset-0 bg-slate-950/45"/>
+          <aside className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col bg-white p-6 text-slate-900 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-5">
+              <div><p className="text-lg font-bold">Perfil AMaint</p><p className="text-xs text-slate-500">Sesión activa</p></div>
+              <button onClick={() => setMenuOpen(false)} aria-label="Cerrar menú" className="rounded-lg p-2 hover:bg-slate-100"><X/></button>
+            </div>
+            <div className="border-b border-slate-200 py-5">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-100 to-blue-100 text-blue-700"><User/></div>
+              <p className="font-bold">{userName}</p>
+              <p className="break-all text-xs text-slate-500">{userEmail}</p>
+              <p className="mt-3 text-xs font-semibold text-sky-800">Empresa seleccionada: {selectedCompany}</p>
+            </div>
+            <button onClick={() => { setMenuOpen(false); onNavigate('account'); }} className="mt-4 flex items-center gap-3 rounded-xl p-3 text-left text-sm font-semibold hover:bg-sky-50"><User size={18} className="text-blue-700"/> Mi perfil</button>
+            <button onClick={() => void handleLogout()} className="mt-auto flex items-center gap-3 border-t border-slate-200 pt-5 text-sm font-bold text-red-600 hover:text-red-700"><LogOut size={18}/> Cerrar sesión</button>
+          </aside>
+        </div>
+      )}
+
+      <main className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8 lg:py-14">
+        <section className="rounded-3xl border border-sky-100 bg-gradient-to-r from-white via-sky-50 to-blue-100/80 p-7 shadow-sm sm:p-10">
+          <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-xs font-extrabold tracking-[.2em] text-sky-800">ESPACIO DE TRABAJO · {selectedCompany}</p>
+              <h1 className="mt-3 text-3xl font-extrabold leading-tight text-slate-950 sm:text-4xl">Hola, {userName}</h1>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">Bienvenido a AMaint. Aquí encontrarás únicamente el software y las herramientas que tu empresa te ha asignado.</p>
+            </div>
+            <label className="block w-full max-w-sm text-xs font-bold tracking-wide text-slate-600">
+              EMPRESA / ESPACIO
+              <select value={selectedCompany} onChange={event => onCompanyChange(event.target.value)} className="mt-2 w-full rounded-xl border border-sky-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                {COMPANY_DIRECTORY.map(company => (
+                  <option key={company.name} value={company.name}>{company.name} · {company.sector}{company.activeWorkspace ? ' · ACTIVA' : ' · CATÁLOGO'}</option>
+                ))}
+              </select>
+              <span className="mt-2 block text-[11px] font-normal normal-case tracking-normal text-slate-500">ANDINA está habilitada en esta demostración. Las demás son empresas reales del catálogo referencial, sin acceso habilitado todavía.</span>
+            </label>
+          </div>
+        </section>
+
+        <WorkspaceLauncher
+          session={session}
+          selectedCompany={selectedCompany}
+          onNavigate={onNavigate}
+        />
+      </main>
+    </div>
+  );
 }
 
 // --------------------------------------------------
@@ -1309,6 +1398,7 @@ function SimpleAccountView({ mode, onNavigate, session }: {
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [session, setSession] = useState<Session | null>(null);
+  const [selectedCompany, setSelectedCompany] = useState(ACTIVE_COMPANY_NAME);
   const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
@@ -1419,7 +1509,9 @@ export default function App() {
     'dashboard',
     'account',
     'subscription',
-    'application'
+    'application',
+    'production',
+    'admin'
   ];
 
   useEffect(() => {
@@ -1434,7 +1526,7 @@ export default function App() {
 
   // Una sesión activa siempre vuelve al menú de usuario, nunca al login público.
   if (session && ['home', 'login', 'register'].includes(screen)) {
-    return <AccountDashboard onNavigate={setScreen} session={session} onLogout={logoutUser} />;
+    return <AccountDashboard onNavigate={setScreen} session={session} onLogout={logoutUser} selectedCompany={selectedCompany} onCompanyChange={setSelectedCompany} />;
   }
 
   // Pantalla de carga.
@@ -1446,41 +1538,17 @@ export default function App() {
     );
   }
 
-  // Aplicación de mantenimiento.
+  // Aplicaciones empresariales: mismo shell de AMaint, con retorno al listado de software.
   if (screen === 'application' && session) {
-    return (
-        <AppProvider>
-          <div className="min-h-screen">
+    return <AppProvider><MainContent onWorkspaceHome={() => setScreen('dashboard')} /></AppProvider>;
+  }
 
-            <div className="bg-white text-[#17212b] border-b border-[#d3dbe3] px-5 py-3 flex justify-between items-center shadow-sm">
+  if (screen === 'admin' && session) {
+    return <AppProvider initialView="administracion-empresa"><MainContent onWorkspaceHome={() => setScreen('dashboard')} /></AppProvider>;
+  }
 
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-[#dbeafe] text-[#155eef] flex items-center justify-center">
-                  <Wrench size={20} />
-                </div>
-
-                <div>
-                  <p className="font-bold text-[#155eef]">AMaint · ANDINA</p>
-                  <p className="text-xs text-blue-100">
-                    Mi App AMaint
-                  </p>
-                </div>
-              </div>
-
-              <button
-                  onClick={() => setScreen('dashboard')}
-                  className="text-sm text-[#155eef] hover:bg-[#dbeafe] px-4 py-2 rounded-lg transition"
-              >
-                Volver al panel
-              </button>
-
-            </div>
-
-            <MainContent />
-
-          </div>
-        </AppProvider>
-    );
+  if (screen === 'production' && session) {
+    return <ProduccionView onBack={() => setScreen('dashboard')} />;
   }
 
   // Página pública.
@@ -1494,6 +1562,8 @@ export default function App() {
         <AuthScreen
             mode={screen}
             onNavigate={setScreen}
+            selectedCompany={selectedCompany}
+            onCompanyChange={setSelectedCompany}
         />
     );
   }
@@ -1501,11 +1571,13 @@ export default function App() {
   // Panel de usuario.
   if (screen === 'dashboard' && session) {
     return (
-        <AccountDashboard
-            onNavigate={setScreen}
-            session={session}
-            onLogout={logoutUser}
-        />
+      <AccountDashboard
+        onNavigate={setScreen}
+        session={session}
+        onLogout={logoutUser}
+        selectedCompany={selectedCompany}
+        onCompanyChange={setSelectedCompany}
+      />
     );
   }
 
