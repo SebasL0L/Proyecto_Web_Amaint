@@ -55,8 +55,38 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+const routeableViews: ViewPath[] = [
+  'mis-ots-dashboard', 'escaner-qr-activos', 'reportar-falla', 'checklist-cierre',
+  'jerarquia-de-activos', 'asignacion-de-ots', 'bodega-repuestos', 'sincronizacion-logs',
+  'kpis-confiabilidad', 'costos-disponibilidad', 'simulador-industrial',
+  'administracion-empresa', 'produccion-industrial', 'chat-empresa',
+];
+
+const viewFromLocation = (): ViewPath | null => {
+  const match = window.location.pathname.match(/^\\/app\\/([^/]+)/);
+  const candidate = match?.[1] as ViewPath | undefined;
+  return candidate && routeableViews.includes(candidate) ? candidate : null;
+};
+
 export const AppProvider: React.FC<{ children: React.ReactNode; initialView?: ViewPath }> = ({ children, initialView }) => {
-  const [currentView, setCurrentView] = useState<ViewPath>(initialView ?? 'mis-ots-dashboard');
+  const [currentView, setCurrentViewState] = useState<ViewPath>(() => viewFromLocation() ?? initialView ?? 'mis-ots-dashboard');
+
+  const setCurrentView = (view: ViewPath) => {
+    setCurrentViewState(view);
+    const target = `/app/${view}`;
+    if (window.location.pathname !== target) {
+      window.history.pushState({ screen: 'application', view }, '', target);
+    }
+  };
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const nextView = viewFromLocation();
+      if (nextView) setCurrentViewState(nextView);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
   const [selectedAssetCode, setSelectedAssetCode] = useState<string>('');
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>(INITIAL_WORK_ORDERS);
   const [technicians, setTechnicians] = useState<Technician[]>(INITIAL_TECHNICIANS);
