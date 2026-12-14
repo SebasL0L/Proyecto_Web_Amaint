@@ -1,11 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   Camera,
-  Flashlight,
   QrCode,
-  Volume2,
-  VolumeX,
   FileText,
   Clock,
   Package,
@@ -23,7 +20,9 @@ export const EscanerQRView: React.FC = () => {
 
   const [torchOn, setTorchOn] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
-  const [cameraActive, setCameraActive] = useState(true);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState('');
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [manualCode, setManualCode] = useState('PL1-EXT-02');
   const [activeTab, setActiveTab] = useState<'specs' | 'history' | 'parts'>('specs');
   const [scanEffect, setScanEffect] = useState(false);
@@ -38,6 +37,54 @@ export const EscanerQRView: React.FC = () => {
     }, 600);
   };
 
+  useEffect(() => {
+    if (!cameraActive) return;
+    let stopped = false;
+    let stream: MediaStream | null = null;
+    let frameId = 0;
+    const startCamera = async () => {
+      const Detector = (window as unknown as { BarcodeDetector?: new (options?: { formats: string[] }) => { detect: (video: HTMLVideoElement) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
+      if (!Detector || !navigator.mediaDevices?.getUserMedia) {
+        setCameraError('Este navegador no admite lectura QR nativa. Puedes continuar ingresando el código manualmente.');
+        setCameraActive(false);
+        return;
+      }
+      try {
+        setCameraError('');
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        if (stopped) { stream.getTracks().forEach(track => track.stop()); return; }
+        const video = videoRef.current;
+        if (!video) return;
+        video.srcObject = stream;
+        await video.play();
+        const detector = new Detector({ formats: ['qr_code'] });
+        const scan = async () => {
+          if (stopped || !videoRef.current) return;
+          try {
+            const codes = await detector.detect(videoRef.current);
+            const value = codes[0]?.rawValue?.trim();
+            if (value) {
+              simulateScan(value);
+              setCameraActive(false);
+              return;
+            }
+          } catch { /* Mantén el lector activo mientras haya imagen disponible. */ }
+          if (!stopped) frameId = window.requestAnimationFrame(() => { void scan(); });
+        };
+        frameId = window.requestAnimationFrame(() => { void scan(); });
+      } catch (cause) {
+        setCameraError(cause instanceof Error ? cause.message : 'No se pudo acceder a la cámara. Revisa los permisos del navegador.');
+        setCameraActive(false);
+      }
+    };
+    void startCamera();
+    return () => {
+      stopped = true;
+      if (frameId) window.cancelAnimationFrame(frameId);
+      stream?.getTracks().forEach(track => track.stop());
+      if (videoRef.current) videoRef.current.srcObject = null;
+    };
+  }, [cameraActive]);
   const handleKeypadPress = (val: string) => {
     if (val === 'CLEAR') {
       setManualCode('');
@@ -68,116 +115,35 @@ export const EscanerQRView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => simulateScan('PL1-EXT-02')}
-            className="px-3.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-primary border border-primary/30 text-xs font-mono font-semibold transition-all flex items-center gap-1.5"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Simular Escaneo Extrusora
-          </button>
-          <button
-            onClick={() => simulateScan('PL1-INJ-03')}
-            className="px-3.5 py-1.5 rounded-lg bg-error/20 hover:bg-error/30 text-error border border-error/30 text-xs font-mono font-semibold transition-all flex items-center gap-1.5"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Simular Inyectora 03
-          </button>
-        </div>
+        <button
+          onClick={() => { setCameraError(''); setCameraActive(active => !active); }}
+          className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/10 px-4 py-2.5 text-sm font-bold text-primary transition hover:bg-primary/15"
+        >
+          <Camera className="h-4 w-4" /> {cameraActive ? 'Cerrar lector QR' : 'Activar lector QR'}
+        </button>
       </div>
 
       {/* Main Grid: Scanner / Keypad on Left, Asset Sheet on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Camera Scanner HUD & Rugged Keypad */}
         <div className="lg:col-span-5 space-y-4">
-          {/* Camera Viewport Simulation */}
-          <div className="rounded-2xl bg-surface-container-lowest border-2 border-outline/20 overflow-hidden relative shadow-2xl">
-            <div className="relative aspect-4/3 w-full bg-slate-950 flex items-center justify-center overflow-hidden">
-              {/* Camera background simulation image */}
-              <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP4Gv-6b-cK7Qf2sJtN1yL7P5e1f0b0u1r120q4y0o1v0e0-1c2o3p4y5z6a7b8c9d0e1f2g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8w9x0y1z"
-                alt="Camera feed"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-                className="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-luminosity pointer-events-none"
-              />
-
-              {/* Laser scanning beam */}
-              {cameraActive && (
-                <div
-                  className={`absolute inset-x-0 h-1 bg-primary/90 shadow-[0_0_15px_#4ade80] transition-all duration-1000 ${
-                    scanEffect ? 'scale-y-[80] bg-emerald-400 opacity-80' : 'animate-bounce'
-                  }`}
-                  style={{ animationDuration: '2.5s' }}
-                />
-              )}
-
-              {/* Targeting HUD Box */}
-              <div
-                className={`relative w-56 h-56 border-2 transition-all duration-300 rounded-xl flex items-center justify-center ${
-                  scanEffect
-                    ? 'border-emerald-400 bg-emerald-500/20 shadow-[0_0_25px_#34d399]'
-                    : torchOn
-                    ? 'border-primary shadow-[0_0_30px_rgba(255,255,255,0.4)]'
-                    : 'border-primary/80'
-                }`}
-              >
-                {/* Corner reticles */}
-                <span className="absolute top-0 left-0 w-4 h-4 border-t-4 border-l-4 border-primary" />
-                <span className="absolute top-0 right-0 w-4 h-4 border-t-4 border-r-4 border-primary" />
-                <span className="absolute bottom-0 left-0 w-4 h-4 border-b-4 border-l-4 border-primary" />
-                <span className="absolute bottom-0 right-0 w-4 h-4 border-b-4 border-r-4 border-primary" />
-
-                <div className="text-center font-mono">
-                  <QrCode className="w-12 h-12 text-primary/70 mx-auto mb-1 animate-pulse" />
-                  <span className="text-[10px] text-primary/90 tracking-widest font-bold">
-                    {scanEffect ? 'DECODIFICANDO...' : 'ENFOQUE EL CÓDIGO'}
-                  </span>
-                </div>
+          {cameraError && <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">{cameraError}</div>}
+          {cameraActive && (
+            <section className="overflow-hidden rounded-2xl border border-outline/15 bg-slate-950 shadow-lg">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-white">
+                <div><p className="text-sm font-bold">Lector QR</p><p className="text-xs text-slate-300">Apunta la cámara trasera al código del activo.</p></div>
+                <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold text-emerald-300">CÁMARA ACTIVA</span>
               </div>
-
-              {/* Camera Overlays / Controls */}
-              <div className="absolute top-3 inset-x-3 flex items-center justify-between text-xs font-mono text-white/90">
-                <span className="px-2 py-0.5 rounded bg-black/60 backdrop-blur border border-white/20 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                  LENTE TRASERO 60 FPS
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => setSoundOn(!soundOn)}
-                    className="p-1.5 rounded-lg bg-black/60 hover:bg-black/80 backdrop-blur border border-white/20 transition-colors"
-                    title="Sonido de escaneo"
-                  >
-                    {soundOn ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-rose-400" />}
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setTorchOn(!torchOn);
-                      showToast('Linterna LED', !torchOn ? 'Linterna Activada' : 'Linterna Apagada', 'info');
-                    }}
-                    className={`p-1.5 rounded-lg backdrop-blur border transition-colors ${
-                      torchOn
-                        ? 'bg-amber-400 text-black border-amber-300 font-bold'
-                        : 'bg-black/60 hover:bg-black/80 border-white/20 text-white'
-                    }`}
-                    title="Alternar Linterna LED Industrial"
-                  >
-                    <Flashlight className="w-4 h-4" />
-                  </button>
-                </div>
+              <div className="relative aspect-video w-full overflow-hidden bg-black">
+                <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
+                <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-emerald-400/90 shadow-[0_0_0_999px_rgba(0,0,0,.18)]" />
               </div>
-
-              {/* Bottom camera HUD footer */}
-              <div className="absolute bottom-3 inset-x-3 flex items-center justify-between text-[11px] font-mono text-white/80 bg-black/70 backdrop-blur px-3 py-1.5 rounded-lg border border-white/10">
-                <span>ISO 14224 • QR / DataMatrix / Code128</span>
-                <span className="text-primary font-bold">AUTO-FOCUS OK</span>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs text-slate-300">
+                <span>La cámara se detiene al cerrar el lector.</span>
+                <button onClick={() => setCameraActive(false)} className="rounded-lg bg-white/10 px-3 py-2 font-bold text-white hover:bg-white/20">Cerrar</button>
               </div>
-            </div>
-          </div>
-
+            </section>
+          )}
           {/* Rugged Glove-Friendly Keypad */}
           <div className="rounded-2xl bg-surface-container-low border border-outline/10 p-4 shadow-sm">
             <div className="flex items-center justify-between mb-3">
@@ -188,19 +154,17 @@ export const EscanerQRView: React.FC = () => {
               <span className="text-[10px] font-mono text-outline">Modo Guantes Activado</span>
             </div>
 
-            {/* Display Input */}
-            <div className="mb-3 px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline/20 flex items-center justify-between">
-              <span className="font-mono text-sm font-bold text-primary tracking-wider">
-                {manualCode || 'PL1-'}
-              </span>
-              <button
-                onClick={() => setManualCode('')}
-                className="text-xs font-mono text-on-surface-variant hover:text-error transition-colors"
-              >
-                BORRAR
-              </button>
-            </div>
-
+            <label className="mb-3 block">
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wide text-on-surface-variant">Código del activo</span>
+              <input
+                value={manualCode}
+                onChange={event => setManualCode(event.target.value.toUpperCase().slice(0, 40))}
+                onKeyDown={event => { if (event.key === 'Enter') simulateScan(manualCode); }}
+                className="w-full rounded-xl border border-outline/20 bg-white px-4 py-3 font-mono text-base font-bold tracking-wide text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                placeholder="Ej. PL1-EXT-02"
+                aria-label="Código del activo"
+              />
+            </label>
             {/* Plant Prefixes */}
             <div className="grid grid-cols-4 gap-1.5 mb-3">
               {['PL1-', 'EXT-', 'INJ-', 'MOL-'].map((prefix) => (
