@@ -63,6 +63,7 @@ const routeableViews: ViewPath[] = [
 ];
 
 const viewFromLocation = (): ViewPath | null => {
+  if (window.location.pathname === '/chat') return 'chat-empresa';
   const match = window.location.pathname.match(/^\\/app\\/([^/]+)/);
   const candidate = match?.[1] as ViewPath | undefined;
   return candidate && routeableViews.includes(candidate) ? candidate : null;
