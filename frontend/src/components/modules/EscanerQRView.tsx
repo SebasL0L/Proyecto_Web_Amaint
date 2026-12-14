@@ -18,23 +18,21 @@ import {
 export const EscanerQRView: React.FC = () => {
   const { setCurrentView, showToast, setSelectedAssetCode } = useApp();
 
-  const [torchOn, setTorchOn] = useState(false);
-  const [soundOn, setSoundOn] = useState(true);
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [manualCode, setManualCode] = useState('PL1-EXT-02');
   const [activeTab, setActiveTab] = useState<'specs' | 'history' | 'parts'>('specs');
-  const [scanEffect, setScanEffect] = useState(false);
 
   const simulateScan = (code: string) => {
-    setScanEffect(true);
-    setManualCode(code);
-    setSelectedAssetCode(code);
-    setTimeout(() => {
-      setScanEffect(false);
-      showToast('Código Detectado', `Activo ${code} sincronizado con éxito`, 'success');
-    }, 600);
+    const normalized = code.trim().toUpperCase();
+    if (!normalized) {
+      showToast('Código requerido', 'Ingresa el identificador del activo para continuar.', 'warn');
+      return;
+    }
+    setManualCode(normalized);
+    setSelectedAssetCode(normalized);
+    showToast('Activo seleccionado', `Código ${normalized} listo para consultar.`, 'success');
   };
 
   useEffect(() => {
