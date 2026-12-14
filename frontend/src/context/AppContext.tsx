@@ -64,6 +64,7 @@ const routeableViews: ViewPath[] = [
 
 const viewFromLocation = (): ViewPath | null => {
   if (window.location.pathname === '/chat') return 'chat-empresa';
+  if (window.location.pathname === '/admin') return 'administracion-empresa';
   const candidate = window.location.pathname.startsWith('/app/')
     ? window.location.pathname.split('/')[2] as ViewPath | undefined
     : undefined;
