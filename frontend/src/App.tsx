@@ -47,7 +47,8 @@ type Screen =
     | 'subscription'
     | 'application'
     | 'production'
-    | 'admin';
+    | 'admin'
+    | 'chat';
 
 type PublicProps = {
   onNavigate: (screen: Screen) => void;
@@ -61,6 +62,7 @@ const screenFromLocation = (pathname: string): Screen => {
   if (pathname === '/plans') return 'subscription';
   if (pathname === '/production') return 'production';
   if (pathname === '/admin') return 'admin';
+  if (pathname === '/chat') return 'chat';
   if (pathname === '/app' || pathname.startsWith('/app/')) return 'application';
   return 'home';
 };
@@ -75,6 +77,7 @@ const locationForScreen = (screen: Screen): string => {
     case 'application': return '/app/mis-ots-dashboard';
     case 'production': return '/production';
     case 'admin': return '/admin';
+    case 'chat': return '/chat';
     default: return '/';
   }
 };
@@ -180,6 +183,9 @@ function Navbar({
       <button onClick={() => scrollTo('software')} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white">
         <LayoutDashboard size={17}/> Mis aplicaciones
       </button>
+      <button onClick={() => { setAccountOpen(false); setMobileOpen(false); onNavigate('chat'); }} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white">
+        <MessageCircle size={17}/> Chat de empresa
+      </button>
       <button onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-red-300 transition hover:bg-red-500/10 hover:text-red-200">
         <LogOut size={17}/> Cerrar sesión
       </button>
@@ -245,6 +251,7 @@ function Navbar({
               <div className="px-4 py-2"><p className="font-semibold text-white">{userName}</p><p className="break-all text-xs text-slate-300">{userEmail}</p></div>
               <button onClick={() => { setMobileOpen(false); onNavigate('account'); }} className="block w-full rounded-lg px-4 py-3 text-left text-sm text-white hover:bg-white/5">Mi perfil</button>
               <button onClick={() => scrollTo('software')} className="block w-full rounded-lg px-4 py-3 text-left text-sm text-white hover:bg-white/5">Mis aplicaciones</button>
+              <button onClick={() => { setMobileOpen(false); onNavigate('chat'); }} className="block w-full rounded-lg px-4 py-3 text-left text-sm text-white hover:bg-white/5">Chat de empresa</button>
               <button onClick={() => void signOut()} className="block w-full rounded-lg px-4 py-3 text-left text-sm font-semibold text-red-300 hover:bg-red-500/10">Cerrar sesión</button>
             </>
           ) : (
@@ -1275,6 +1282,9 @@ function AccountDashboard({
               <span className="rounded-full border border-white/15 bg-white/5 px-4 py-2">{selectedCompany}</span>
               <span className="rounded-full border border-white/15 bg-white/5 px-4 py-2">Aplicaciones según permisos</span>
             </div>
+            <button onClick={() => onNavigate('chat')} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/20 transition hover:bg-blue-500">
+              <MessageCircle size={17}/> Abrir chat de empresa <ArrowRight size={16}/>
+            </button>
           </div>
         </section>
 
@@ -1288,13 +1298,29 @@ function AccountDashboard({
           </div>
         </section>
 
-        <Introduction/>
-        <Features/>
-        <HowItWorks/>
-        <Benefits/>
-        <FAQ/>
+        <section className="bg-white py-10 sm:py-14">
+          <div className="mx-auto grid max-w-7xl gap-4 px-5 md:grid-cols-3 lg:px-8">
+            <article className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><ShieldCheck size={20}/></div>
+              <h2 className="font-bold text-slate-900">Accesos por función</h2>
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">Cada trabajador encuentra las herramientas habilitadas para su rol, área y responsabilidades.</p>
+            </article>
+            <article className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700"><MessageCircle size={20}/></div>
+              <h2 className="font-bold text-slate-900">Comunicación directa</h2>
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">Coordina turnos, avisos e incidencias con los trabajadores de tu empresa.</p>
+            </article>
+            <article className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700"><Factory size={20}/></div>
+              <h2 className="font-bold text-slate-900">Operación conectada</h2>
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">Mantenimiento, producción y jefatura consultan la información que necesitan desde un mismo entorno.</p>
+            </article>
+          </div>
+        </section>
       </main>
-      <Footer onNavigate={onNavigate} isAuthenticated/>
+      <footer className="border-t border-slate-200 bg-white px-5 py-6 text-center text-xs text-slate-500">
+        © {new Date().getFullYear()} AMaint · Espacio de trabajo empresarial.
+      </footer>
     </div>
   );
 }
@@ -1512,7 +1538,8 @@ export default function App() {
     'subscription',
     'application',
     'production',
-    'admin'
+    'admin',
+    'chat'
   ];
 
   useEffect(() => {
@@ -1550,6 +1577,10 @@ export default function App() {
 
   if (screen === 'production' && session) {
     return <ProduccionView onBack={() => setScreen('dashboard')} />;
+  }
+
+  if (screen === 'chat' && session) {
+    return <AppProvider initialView="chat-empresa"><MainContent onWorkspaceHome={() => setScreen('dashboard')} /></AppProvider>;
   }
 
   // Página pública.
