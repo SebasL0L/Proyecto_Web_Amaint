@@ -105,7 +105,11 @@ export const ChatEmpresaView: React.FC = () => {
 
         if (historyError) throw historyError;
         if (active) {
-          setMessages((history ?? []).reverse() as ChatMessage[]);
+          const initialHistory = ((history ?? []).reverse() as ChatMessage[]);
+          setMessages(previous => previous.reduce(
+            (merged, message) => mergeMessages(merged, message),
+            initialHistory,
+          ));
         }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'No se pudo cargar el chat.');
