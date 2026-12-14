@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight,
@@ -32,6 +32,7 @@ import { WorkspaceLauncher } from './components/layout/WorkspaceLauncher';
 import { ProduccionView } from './components/modules/ProduccionView';
 import { AdministracionEmpresaView } from './components/modules/AdministracionEmpresaView';
 import { SimuladorIndustrialView } from './components/modules/SimuladorIndustrialView';
+import { ChatEmpresaView } from './components/modules/ChatEmpresaView';
 import { COMPANY_DIRECTORY, ACTIVE_COMPANY_NAME } from './data/companyCatalog';
 // --------------------------------------------------
 // TIPOS
@@ -51,6 +52,33 @@ type Screen =
 type PublicProps = {
   onNavigate: (screen: Screen) => void;
 };
+
+const screenFromLocation = (pathname: string): Screen => {
+  if (pathname === '/login') return 'login';
+  if (pathname === '/register') return 'register';
+  if (pathname === '/workspace') return 'dashboard';
+  if (pathname === '/account') return 'account';
+  if (pathname === '/plans') return 'subscription';
+  if (pathname === '/production') return 'production';
+  if (pathname === '/admin') return 'admin';
+  if (pathname === '/app' || pathname.startsWith('/app/')) return 'application';
+  return 'home';
+};
+
+const locationForScreen = (screen: Screen): string => {
+  switch (screen) {
+    case 'login': return '/login';
+    case 'register': return '/register';
+    case 'dashboard': return '/workspace';
+    case 'account': return '/account';
+    case 'subscription': return '/plans';
+    case 'application': return '/app/mis-ots-dashboard';
+    case 'production': return '/production';
+    case 'admin': return '/admin';
+    default: return '/';
+  }
+};
+
 
 // --------------------------------------------------
 // ANIMACIONES
@@ -103,7 +131,7 @@ function Navbar({
     ['FAQ', 'faq']
   ];
   const sections = session
-    ? allSections.filter(([label]) => label !== 'Planes')
+    ? [['Inicio', 'inicio'], ['Mis aplicaciones', 'software']]
     : allSections;
 
   const userName = String(session?.user.user_metadata?.full_name || session?.user.email?.split('@')[0] || 'Usuario');
@@ -995,6 +1023,7 @@ const MainContent: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspaceHo
       case 'kpis-confiabilidad': return <DemoModule><KpisConfiabilidadView /></DemoModule>;
       case 'costos-disponibilidad': return <DemoModule><CostosDisponibilidadView /></DemoModule>;
       case 'simulador-industrial': return <SimuladorIndustrialView />;
+      case 'chat-empresa': return <ChatEmpresaView />;
       case 'administracion-empresa': return <AdministracionEmpresaView onBack={() => onWorkspaceHome?.()} />;
       case 'produccion-industrial': return <ProduccionView onBack={() => onWorkspaceHome?.()} />;
       default: return <JerarquiaActivosView />;
@@ -1002,11 +1031,11 @@ const MainContent: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspaceHo
   };
 
   return (
-    <div className="min-h-screen bg-surface text-on-surface flex flex-col font-sans">
+    <div className="flex min-h-screen flex-col bg-surface font-sans text-on-surface">
       <Header onWorkspaceHome={onWorkspaceHome} />
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar />
-        <main className="flex-1 overflow-y-auto bg-surface-container-lowest/30">{renderCurrentView()}</main>
+        <main className="min-w-0 flex-1 overflow-y-auto bg-surface-container-lowest/30 pb-20 md:pb-0">{renderCurrentView()}</main>
       </div>
       <Toast />
     </div>
@@ -1347,10 +1376,28 @@ function SimpleAccountView({ mode, onNavigate, session }: {
 // --------------------------------------------------
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('home');
+  const [screen, setScreenState] = useState<Screen>(() => screenFromLocation(window.location.pathname));
+  const screenRef = useRef<Screen>(screen);
+  const setScreen: React.Dispatch<React.SetStateAction<Screen>> = next => {
+    const nextScreen = typeof next === 'function' ? next(screenRef.current) : next;
+    screenRef.current = nextScreen;
+    setScreenState(nextScreen);
+    const target = locationForScreen(nextScreen);
+    if (window.location.pathname !== target) window.history.pushState({ screen: nextScreen }, '', target);
+  };
   const [session, setSession] = useState<Session | null>(null);
   const [selectedCompany, setSelectedCompany] = useState(ACTIVE_COMPANY_NAME);
   const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const nextScreen = screenFromLocation(window.location.pathname);
+      screenRef.current = nextScreen;
+      setScreenState(nextScreen);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -1424,9 +1471,13 @@ export default function App() {
           return;
         }
 
-        // Restauramos únicamente sesiones verificadas contra Supabase.
+        // Conserva una ruta profunda cuando se recarga una sesión autenticada.
         setSession(verifiedSession);
-        setScreen(verifiedSession ? 'dashboard' : 'home');
+        const requestedScreen = screenRef.current;
+        const nextScreen = verifiedSession
+          ? (['home', 'login', 'register'].includes(requestedScreen) ? 'dashboard' : requestedScreen)
+          : (['dashboard', 'account', 'subscription', 'application', 'production', 'admin'].includes(requestedScreen) ? 'login' : requestedScreen);
+        setScreen(nextScreen);
 
       } catch (error) {
         console.error(
