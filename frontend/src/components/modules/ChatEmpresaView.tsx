@@ -170,7 +170,11 @@ export const ChatEmpresaView: React.FC = () => {
         .order('creado_en', { ascending: false })
         .limit(100);
       if (readError) throw readError;
-      setMessages((data ?? []).reverse() as ChatMessage[]);
+      const refreshedHistory = ((data ?? []).reverse() as ChatMessage[]);
+      setMessages(previous => previous.reduce(
+        (merged, message) => mergeMessages(merged, message),
+        refreshedHistory,
+      ));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo actualizar el chat.');
     } finally {
