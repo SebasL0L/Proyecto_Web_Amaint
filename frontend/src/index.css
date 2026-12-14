@@ -12,9 +12,9 @@
   --color-surface-variant: #e9edf1;
   --color-surface-bright: #ffffff;
   --color-surface-dim: #e8edf2;
-  --color-surface: #ffffff;
+  --color-surface: #f1f6fc;
   --color-surface-tint: #155eef;
-  --color-background: #f4f6f8;
+  --color-background: #f1f6fc;
   --color-on-background: #17212b;
   --color-on-surface: #17212b;
   --color-on-surface-variant: #536273;
@@ -190,4 +190,22 @@ a,
 
 button:disabled {
   cursor: not-allowed;
+}
+
+
+/* Fondo de trabajo AMaint: lienzo azul frío, paneles blancos para mantener contraste. */
+:root {
+  color-scheme: light;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+.workspace-canvas {
+  background: linear-gradient(135deg, #edf5ff 0%, #f7fbff 52%, #eaf6fc 100%);
+}
+
+.workspace-main {
+  background: transparent;
 }
