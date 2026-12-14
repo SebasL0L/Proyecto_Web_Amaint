@@ -964,7 +964,7 @@ function Footer({ onNavigate, isAuthenticated = false }: PublicProps & { isAuthe
 
 function PublicLanding({ onNavigate }: PublicProps) {
   return (
-      <div className="min-h-screen bg-white font-sans">
+      <div className="min-h-screen bg-[#f1f6fc] font-sans">
         <Navbar onNavigate={onNavigate} />
         <main>
           <Hero onNavigate={onNavigate} />
@@ -1038,11 +1038,11 @@ const MainContent: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspaceHo
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface font-sans text-on-surface">
+    <div className="workspace-canvas flex min-h-screen flex-col font-sans text-on-surface">
       <Header onWorkspaceHome={onWorkspaceHome} />
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar />
-        <main className="min-w-0 flex-1 overflow-y-auto bg-surface-container-lowest/30 pb-20 md:pb-0">{renderCurrentView()}</main>
+        <main className="workspace-main min-w-0 flex-1 overflow-y-auto pb-20 md:pb-0">{renderCurrentView()}</main>
       </div>
       <Toast />
     </div>
@@ -1265,7 +1265,7 @@ function AccountDashboard({
   );
 
   return (
-    <div className="min-h-screen bg-white font-sans text-slate-900">
+    <div className="min-h-screen bg-[#f1f6fc] font-sans text-slate-900">
       <Navbar onNavigate={onNavigate} session={session} onLogout={onLogout}/>
       <main>
         <section id="inicio" className="relative scroll-mt-20 overflow-hidden bg-[#101a29] pb-12 pt-36 text-white lg:pb-16 lg:pt-44">
