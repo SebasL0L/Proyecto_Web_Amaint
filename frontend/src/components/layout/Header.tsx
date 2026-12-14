@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { supabase } from '../../lib/supabase';
-import { QrCode, RefreshCw, Clock, Layers, Menu, X, UserRound, LogOut, Building2, Settings, ChevronRight, ArrowLeft } from 'lucide-react';
+import { QrCode, RefreshCw, Clock, Layers, Menu, X, UserRound, LogOut, Building2, Settings, ChevronRight, ArrowLeft, MessageCircle } from 'lucide-react';
 
 export const Header: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspaceHome }) => {
   const { setCurrentView, isSyncing, triggerManualSync } = useApp();
@@ -49,6 +49,10 @@ export const Header: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspace
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <button onClick={() => setCurrentView('chat-empresa')} aria-label="Abrir chat de empresa"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20">
+              <MessageCircle className="h-4 w-4" /><span className="hidden sm:inline">Chat</span>
+            </button>
             {onWorkspaceHome && (
               <button onClick={onWorkspaceHome} className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-bold text-blue-700 shadow-sm transition hover:bg-blue-50">
                 <ArrowLeft className="h-4 w-4"/> <span className="hidden sm:inline">Volver al menú usuario</span><span className="sm:hidden">Menú</span>
