@@ -11,7 +11,8 @@ export type ViewPath =
   | 'costos-disponibilidad'
   | 'simulador-industrial'
   | 'administracion-empresa'
-  | 'produccion-industrial';
+  | 'produccion-industrial'
+  | 'chat-empresa';
 
 export type PriorityLevel = 'critical' | 'high' | 'medium' | 'low';
 export type OTStatus = 'pending' | 'in_progress' | 'completed';
