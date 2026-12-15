@@ -108,23 +108,23 @@ export const Sidebar: React.FC = () => {
 
   return (
     <>
-      <aside className="hidden h-[calc(100dvh-65px)] w-64 shrink-0 flex-col border-r border-outline/10 bg-surface-container-lowest md:flex">
-        <div className="border-b border-outline/10 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-on-surface"><Factory className="h-4 w-4 text-primary" /> {companyName}</div>
-          <p className="mt-1 text-xs text-on-surface-variant">AMaint · {roleNames[role] ?? role.replaceAll('_', ' ')}</p>
+      <aside className="hidden h-[calc(100dvh-72px)] w-[278px] shrink-0 flex-col border-r border-slate-200/80 bg-white shadow-[8px_0_28px_rgba(15,45,85,.035)] md:flex">
+        <div className="border-b border-slate-100 bg-gradient-to-br from-slate-50 via-white to-blue-50/70 px-5 py-5">
+          <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-600/20"><Factory className="h-5 w-5" /></div><div className="min-w-0"><p className="truncate text-sm font-extrabold tracking-tight text-slate-900">{companyName}</p><p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.13em] text-blue-600">Espacio de trabajo</p></div></div>
+          <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-[10px] font-semibold text-blue-800"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{roleNames[role] ?? role.replaceAll('_', ' ')}</div>
         </div>
-        <nav className="flex-1 space-y-6 overflow-y-auto p-3">
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
           {groups.map(group => (
             <section key={group.title}>
-              <h2 className="mb-2 px-3 text-[10px] font-bold tracking-widest text-outline">{group.title}</h2>
-              <div className="space-y-1">
+              <div className="mb-2 flex items-center gap-2 px-3"><span className="h-px w-3 rounded-full bg-blue-500" /><h2 className="text-[10px] font-extrabold tracking-[.16em] text-slate-400">{group.title}</h2></div>
+              <div className="space-y-1.5">
                 {group.items.map(item => {
                   const Icon = item.icon;
                   const active = currentView === item.id;
                   return (
                     <button key={item.id} onClick={() => navigate(item.id)} aria-current={active ? 'page' : undefined}
-                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${active ? 'border-l-2 border-primary bg-primary/10 font-semibold text-primary' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'}`}>
-                      <Icon className="h-4 w-4 shrink-0" /><span>{item.label}</span>
+                      className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 py-3 text-left text-[13px] transition-all duration-200 ${active ? 'bg-gradient-to-r from-blue-50 to-cyan-50/70 font-bold text-blue-700 shadow-sm ring-1 ring-inset ring-blue-100' : 'text-slate-600 hover:translate-x-0.5 hover:bg-slate-50 hover:text-slate-950'}`}>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition ${active ? 'bg-white text-blue-600 shadow-sm' : 'bg-slate-100/80 text-slate-500 group-hover:bg-white group-hover:text-blue-600'}`}><Icon className="h-4 w-4" /></span><span className="min-w-0 flex-1 truncate">{item.label}</span>{active && <span className="h-1.5 w-1.5 rounded-full bg-blue-600 shadow-[0_0_0_4px_rgba(37,99,235,.10)]" />}
                     </button>
                   );
                 })}
@@ -132,9 +132,9 @@ export const Sidebar: React.FC = () => {
             </section>
           ))}
         </nav>
-        <div className="m-3 rounded-xl bg-surface-container-low p-3 text-xs text-on-surface-variant">
-          <div className="mb-1 flex items-center gap-2 font-semibold text-on-surface"><Wrench className="h-3.5 w-3.5 text-primary" /> AMaint</div>
-          Tus herramientas se organizan según las funciones asignadas en la empresa.
+        <div className="m-3 rounded-2xl border border-blue-100/80 bg-gradient-to-br from-blue-50 via-white to-cyan-50 p-4 text-xs text-slate-500 shadow-sm">
+          <div className="mb-2 flex items-center gap-2 font-extrabold text-slate-800"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white"><Wrench className="h-3.5 w-3.5" /></span> AMaint <span className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700">Activo</span></div>
+          Accesos organizados según tu función, área y responsabilidades.
         </div>
       </aside>
 
