@@ -1,0 +1,11 @@
+{
+  "name": "AMaint - Mantenimiento Industrial",
+  "short_name": "AMaint",
+  "description": "Gestión de mantenimiento industrial con soporte offline.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#155eef"
+}
