@@ -27,7 +27,7 @@ const roleNames: Record<string, string> = {
 
 export const Sidebar: React.FC = () => {
   const { currentView, setCurrentView } = useApp();
-  const [role, setRole] = useState('TECNICO');
+  const [role, setRole] = useState('');
   const [companyName, setCompanyName] = useState('Espacio empresarial');
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -79,7 +79,7 @@ export const Sidebar: React.FC = () => {
       { id: 'chat-empresa', label: 'Chat de empresa', icon: MessageCircle, roles: ALL_ROLES },
     ];
 
-    const visible = items.filter(item => item.roles.includes(role));
+    const visible = role ? items.filter(item => item.roles.includes(role)) : [];
     const groupDefinitions = [
       { title: 'OPERACIÓN', ids: ['mis-ots-dashboard', 'reportar-falla', 'checklist-cierre', 'escaner-qr-activos'] },
       { title: 'EMPRESA Y ACTIVOS', ids: ['jerarquia-de-activos', 'asignacion-de-ots', 'bodega-repuestos', 'produccion-industrial', 'administracion-empresa'] },
@@ -111,7 +111,7 @@ export const Sidebar: React.FC = () => {
       <aside className="hidden h-[calc(100dvh-72px)] w-[286px] shrink-0 flex-col border-r border-[#17345a] bg-[linear-gradient(180deg,#102b4c_0%,#0b1e36_55%,#09182c_100%)] text-white shadow-[10px_0_32px_rgba(7,20,40,.22)] md:flex">
         <div className="border-b border-white/10 bg-[radial-gradient(ellipse_at_top_left,rgba(34,153,238,.24),transparent_68%)] px-5 py-6">
           <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-200/25 bg-gradient-to-br from-blue-500 to-cyan-400 text-white shadow-lg shadow-cyan-950/40"><Factory className="h-5 w-5" /></div><div className="min-w-0"><p className="truncate text-sm font-extrabold tracking-tight text-white">{companyName}</p><p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.16em] text-cyan-200">Centro de operaciones</p></div></div>
-          <div className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-semibold text-emerald-100"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,.12)]" />{roleNames[role] ?? role.replaceAll('_', ' ')}</div>
+          <div className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-semibold text-emerald-100"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,.12)]" />{role ? (roleNames[role] ?? role.replaceAll('_', ' ')) : 'Cargando permisos…'}</div>
         </div>
         <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
           {groups.map(group => (
@@ -134,7 +134,7 @@ export const Sidebar: React.FC = () => {
         </nav>
         <div className="m-3 rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.03] p-4 text-xs text-slate-300 shadow-inner">
           <div className="mb-2 flex items-center gap-2 font-extrabold text-white"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 text-white"><Wrench className="h-3.5 w-3.5" /></span> AMaint <span className="ml-auto rounded-full bg-emerald-400/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-200">Activo</span></div>
-          Accesos organizados según tu función, área y responsabilidades.
+          {role ? 'Accesos organizados según tu función, área y responsabilidades.' : 'Estamos verificando tu rol y permisos empresariales.'}
         </div>
       </aside>
 
