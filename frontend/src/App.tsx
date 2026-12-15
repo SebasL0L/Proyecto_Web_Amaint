@@ -27,6 +27,7 @@ import { CostosDisponibilidadView } from './components/modules/CostosDisponibili
 import { loginUser, registerUser, logoutUser } from './lib/auth';
 import { setAccessTokenProvider } from './api';
 import { supabase } from './lib/supabase';
+import { getDisplayName } from './lib/displayName';
 import type { Session } from '@supabase/supabase-js';
 import { WorkspaceLauncher } from './components/layout/WorkspaceLauncher';
 import { ProduccionView } from './components/modules/ProduccionView';
@@ -137,7 +138,7 @@ function Navbar({
     ? [['Inicio', 'inicio'], ['Mis aplicaciones', 'software']]
     : allSections;
 
-  const userName = String(session?.user.user_metadata?.full_name || session?.user.email?.split('@')[0] || 'Usuario');
+  const userName = getDisplayName(session?.user);
   const userEmail = session?.user.email || '';
 
   useEffect(() => {
@@ -1258,11 +1259,7 @@ function AccountDashboard({
   onLogout: () => Promise<void>;
   selectedCompany: string;
 }) {
-  const userName = String(
-    session.user.user_metadata?.full_name ||
-    session.user.email?.split('@')[0] ||
-    'Usuario'
-  );
+  const userName = getDisplayName(session.user);
 
   return (
     <div className="min-h-screen bg-[#f1f6fc] font-sans text-slate-900">
@@ -1366,7 +1363,7 @@ function SimpleAccountView({ mode, onNavigate, session }: {
                   <User className="text-blue-600" size={28} />
                   <h2 className="text-xl font-bold mt-5">Información personal</h2>
                   <div className="mt-4 space-y-3 text-sm">
-                    <p><span className="font-semibold text-slate-700">Nombre:</span> {session.user.user_metadata?.full_name && session.user.user_metadata.full_name !== 'testcuenta3' ? session.user.user_metadata.full_name : 'No configurado'}</p>
+                    <p><span className="font-semibold text-slate-700">Nombre:</span> {getDisplayName(session.user)}</p>
                     <p><span className="font-semibold text-slate-700">Correo:</span> {session.user.email || 'No disponible'}</p>
                     <p><span className="font-semibold text-slate-700">ID de usuario:</span> <span className="font-mono text-xs break-all">{session.user.id}</span></p>
                     <p className="text-xs text-slate-500">Identidad administrada por Supabase Auth.</p>
