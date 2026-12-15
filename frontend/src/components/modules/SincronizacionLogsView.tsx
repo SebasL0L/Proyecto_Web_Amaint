@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 
 export const SincronizacionLogsView: React.FC = () => {
-  const { syncPackets, forensicLogs, isSyncing, triggerManualSync, offlineQueueCount, workOrders } = useApp();
+  const { syncPackets, forensicLogs, isSyncing, triggerManualSync, offlineQueueCount, workOrders, isOnline, pendingOfflineEvents, lastSyncedAt } = useApp();
   const [selectedPacket, setSelectedPacket] = useState<SyncPacket | null>(null);
   const [selectedLog, setSelectedLog] = useState<ForensicLog | null>(null);
   const [filter, setFilter] = useState<'all' | 'critical' | 'warn'>('all');
@@ -39,19 +39,19 @@ export const SincronizacionLogsView: React.FC = () => {
           <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-cyan-200"><Activity className="h-4 w-4"/> Control operativo</div>
           <h1 className="text-2xl font-extrabold tracking-tight">Actividad y sincronización</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100">Consulta los movimientos registrados en el espacio de trabajo y revisa el estado de los paquetes de datos.</p>
-          <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-blue-50"><ShieldCheck className="h-3.5 w-3.5"/> Entorno de demostración · datos de ejemplo y acciones locales</span>
+          <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-blue-50"><ShieldCheck className="h-3.5 w-3.5"/> {isOnline ? 'Conectado · sincronización disponible' : 'Sin conexión · modo offline activo'}</span>
         </div>
-        <button type="button" onClick={triggerManualSync} disabled={isSyncing || pendingPackets === 0}
+        <button type="button" onClick={triggerManualSync} disabled={isSyncing || pendingOfflineEvents === 0 || !isOnline}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-blue-800 shadow-md transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50">
           <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`}/>
-          {isSyncing ? 'Procesando cola...' : 'Procesar cola pendiente'}
+          {isSyncing ? 'Sincronizando...' : 'Sincronizar cambios pendientes'}
         </button>
       </header>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-slate-500">Órdenes de trabajo</span><ClipboardList className="h-5 w-5 text-blue-600"/></div><p className="mt-2 text-3xl font-extrabold tabular-nums">{workOrders.length}</p><p className="mt-1 text-xs text-slate-500">Registros disponibles en la vista</p></article>
         <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-slate-500">Eventos registrados</span><Activity className="h-5 w-5 text-indigo-600"/></div><p className="mt-2 text-3xl font-extrabold tabular-nums">{forensicLogs.length}</p><p className="mt-1 text-xs text-slate-500">Historial de acciones de demostración</p></article>
-        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-slate-500">Pendientes de proceso</span><Clock3 className="h-5 w-5 text-amber-600"/></div><p className="mt-2 text-3xl font-extrabold tabular-nums">{pendingPackets}</p><p className="mt-1 text-xs text-slate-500">Cola local · {offlineQueueCount} en contador</p></article>
+        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-slate-500">Pendientes de proceso</span><Clock3 className="h-5 w-5 text-amber-600"/></div><p className="mt-2 text-3xl font-extrabold tabular-nums">{pendingPackets}</p><p className="mt-1 text-xs text-slate-500">Cambios persistidos en este dispositivo</p></article>
         <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-slate-500">Paquetes procesados</span><CheckCircle2 className="h-5 w-5 text-emerald-600"/></div><p className="mt-2 text-3xl font-extrabold tabular-nums">{syncedPackets}</p><p className="mt-1 text-xs text-slate-500">{failedPackets} con error</p></article>
       </section>
 
@@ -85,12 +85,12 @@ export const SincronizacionLogsView: React.FC = () => {
         <div className="space-y-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between gap-3"><div><h2 className="font-bold text-slate-900">Estado de sincronización</h2><p className="mt-1 text-xs text-slate-500">Cola de paquetes generados por las acciones de la aplicación.</p></div><span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">LOCAL</span></div>
-            <div className="mt-4 flex items-center gap-3 rounded-xl bg-slate-50 p-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><HardDrive className="h-5 w-5"/></span><div className="min-w-0 flex-1"><p className="text-sm font-bold text-slate-800">Cola de salida</p><p className="text-xs text-slate-500">Los cambios quedan representados en esta sesión de demostración.</p></div><span className="text-xl font-extrabold tabular-nums text-blue-700">{pendingPackets}</span></div>
+            <div className="mt-4 flex items-center gap-3 rounded-xl bg-slate-50 p-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><HardDrive className="h-5 w-5"/></span><div className="min-w-0 flex-1"><p className="text-sm font-bold text-slate-800">Cola de salida</p><p className="text-xs text-slate-500">Los cambios quedan representados en esta sesión de demostración.</p></div><span className="text-xl font-extrabold tabular-nums text-blue-700">{pendingOfflineEvents}</span></div>
             <div className="mt-4 space-y-3">
               <div className="flex justify-between text-xs"><span className="text-slate-500">Procesados</span><strong>{syncedPackets}</strong></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{width: syncPackets.length ? `${syncedPackets / syncPackets.length * 100}%` : '0%'}}/></div>
               <div className="flex flex-wrap gap-3 text-[11px] text-slate-500"><span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500"/>Procesados</span><span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-500"/>{pendingPackets} pendientes</span><span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-rose-500"/>{failedPackets} con error</span></div>
             </div>
-            <p className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-800"><AlertTriangle className="mr-1 inline h-3.5 w-3.5"/> La sincronización mostrada es una simulación local. No indica una conexión activa con un servidor ni transmisión real entre dispositivos.</p>
+            <p className={'mt-4 rounded-xl border p-3 text-[11px] leading-relaxed ' + (isOnline ? 'border-emerald-100 bg-emerald-50 text-emerald-800' : 'border-amber-100 bg-amber-50 text-amber-800')}><AlertTriangle className="mr-1 inline h-3.5 w-3.5"/> {isOnline ? 'La conexión está disponible. Los cambios pendientes se envían a Supabase automáticamente.' : 'Sin internet. Puedes seguir trabajando: AMaint guarda los cambios localmente y los enviará al recuperar la conexión.'}{lastSyncedAt ? ' Última sincronización: ' + new Date(lastSyncedAt).toLocaleString('es-CL') : ''}</p>
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
