@@ -125,7 +125,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode; initialView?: Vi
         if (Array.isArray(saved.syncPackets)) setSyncPackets(saved.syncPackets);
         if (Array.isArray(saved.forensicLogs)) setForensicLogs(saved.forensicLogs);
         if (Array.isArray(saved.offlineEvents)) setOfflineEvents(saved.offlineEvents);
-        setOfflineQueueCount(Array.isArray(saved.offlineEvents) ? saved.offlineEvents.length : 0);
+        setOfflineQueueCount(Array.isArray(saved.syncPackets) ? saved.syncPackets.filter((packet: SyncPacket) => packet.status === 'queued' || packet.status === 'transmitting').length : 0);
         setLastSyncedAt(typeof saved.lastSyncedAt === 'string' ? saved.lastSyncedAt : null);
       }
     } catch (error) {
@@ -404,7 +404,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode; initialView?: Vi
       occurred_at: new Date().toISOString(),
     };
     setOfflineEvents((previous) => [...previous, event]);
-    setOfflineQueueCount((count) => count + 1);
     return event;
   };
 
