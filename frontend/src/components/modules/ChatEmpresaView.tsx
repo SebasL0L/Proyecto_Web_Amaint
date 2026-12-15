@@ -41,6 +41,7 @@ export const ChatEmpresaView: React.FC = () => {
   const [error, setError] = useState('');
   const [mobileListOpen, setMobileListOpen] = useState(true);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const selectedConversationRef = useRef<string | null>(null);
 
   const selectedMember = conversations.find(item => item.id === selectedConversation);
   const filteredMembers = useMemo(() => {
@@ -130,9 +131,14 @@ export const ChatEmpresaView: React.FC = () => {
           .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_mensaje', filter: 'empresa_id=eq.' + currentCompanyId }, payload => {
             if (!active) return;
             const incoming = payload.new as ChatMessage;
-            if ((selectedConversation && incoming.conversacion_id === selectedConversation) || (!selectedConversation && !incoming.conversacion_id)) {
+            if ((selectedConversationRef.current && incoming.conversacion_id === selectedConversationRef.current) || (!selectedConversationRef.current && !incoming.conversacion_id)) {
               setMessages(previous => mergeMessages(previous, incoming));
             }
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'usuario_empresa', filter: 'empresa_id=eq.' + currentCompanyId }, async () => {
+            if (!active) return;
+            const { data: updatedMembers } = await supabase.rpc('amaint_chat_company_members');
+            if (active && updatedMembers) setMembers(updatedMembers as CompanyMember[]);
           })
           .subscribe(status => {
             if (!active) return;
@@ -157,6 +163,7 @@ export const ChatEmpresaView: React.FC = () => {
   const openConversation = async (conversationId: string | null) => {
     if (!companyId) return;
     setSelectedConversation(conversationId);
+    selectedConversationRef.current = conversationId;
     setMobileListOpen(false);
     setShowNewChat(false);
     setLoading(true);
