@@ -253,31 +253,68 @@ export const ChecklistCierreView: React.FC = () => {
           </div>
         </div>
 
-        {/* Photographic Evidence */}
-        <div className="bg-surface-container-low border border-outline/15 rounded-2xl p-5 shadow-sm space-y-3">
-          <div className="text-xs font-mono font-bold uppercase text-on-surface flex items-center justify-between">
-            <span>Evidencia Fotográfica de Entrega</span>
-            <span className="text-primary text-[10px]">2 Fotos Adjuntas</span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="relative aspect-video rounded-xl overflow-hidden border border-outline/20">
-              <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3ju_HWhrd0dpf-sXUAvJtRATQcvVjVcgsuDY6UEV3boC2OjleSTPUsRoqnpFB3gtOj4bD6peSvadEOJUgzHwvkBKX-ueBObaJ4h5dzueh0eBNabsLyIxUo4DSDryLKyuYfRw8vMv_-qsYXIudhBX0hgde-iTBUxjkIxTO4tWNA2u_J_WpTuoUB18Z5p7IBkttmgznp_z6Sa4hg8B6ZqLgYsBQI-tCekXe0Vrp9yc"
-                alt="Rodamiento montado"
-                className="w-full h-full object-cover"
-              />
-              <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-mono text-white">
-                RODAMIENTO OK
-              </span>
+        {/* Evidencia visual ilustrativa de la intervención */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-col gap-2 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-blue-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                <Camera className="h-4 w-4 text-blue-600" />
+                Registro visual de la orden
+              </div>
+              <p className="mt-1 text-xs text-slate-500">Evidencias de referencia asociadas al cierre de OT-2026-092.</p>
             </div>
-
-            <div className="relative aspect-video rounded-xl overflow-hidden border border-outline/20 bg-surface-container-lowest flex flex-col items-center justify-center p-2 text-center">
-              <Camera className="w-5 h-5 text-secondary mb-1" />
-              <span className="text-[10px] font-mono text-on-surface">Mirilla Nivel Aceite</span>
-              <span className="text-[9px] font-mono text-emerald-400 font-bold">4.0 Litros OK</span>
-            </div>
+            <span className="inline-flex w-fit items-center rounded-full border border-blue-200 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-700">
+              Galería de demostración · 3 imágenes
+            </span>
           </div>
+          <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
+            <figure className="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <img
+                  src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=900&q=85"
+                  alt="Técnico realizando inspección de mantenimiento industrial"
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <span className="absolute left-2 top-2 rounded-md bg-slate-950/75 px-2 py-1 text-[9px] font-bold tracking-wide text-white">01 · INSPECCIÓN</span>
+              </div>
+              <figcaption className="p-3">
+                <p className="text-xs font-bold text-slate-800">Inspección del equipo</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">Revisión visual y condiciones iniciales del activo.</p>
+              </figcaption>
+            </figure>
+            <figure className="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <img
+                  src="https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=900&q=85"
+                  alt="Trabajo técnico de reparación y mantenimiento de maquinaria"
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <span className="absolute left-2 top-2 rounded-md bg-slate-950/75 px-2 py-1 text-[9px] font-bold tracking-wide text-white">02 · REPARACIÓN</span>
+              </div>
+              <figcaption className="p-3">
+                <p className="text-xs font-bold text-slate-800">Intervención mecánica</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">Referencia visual del trabajo y sustitución de componentes.</p>
+              </figcaption>
+            </figure>
+            <figure className="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <img
+                  src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=85"
+                  alt="Personal técnico comprobando el funcionamiento de un equipo"
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <span className="absolute left-2 top-2 rounded-md bg-slate-950/75 px-2 py-1 text-[9px] font-bold tracking-wide text-white">03 · VALIDACIÓN</span>
+              </div>
+              <figcaption className="p-3">
+                <p className="text-xs font-bold text-slate-800">Prueba y entrega</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">Comprobación final antes de devolver el equipo a producción.</p>
+              </figcaption>
+            </figure>
+          </div>
+          <p className="px-5 pb-4 text-[10px] text-slate-400">Imágenes ilustrativas para la demostración; no corresponden a fotografías reales tomadas en ANDINA.</p>
         </div>
       </div>
 
