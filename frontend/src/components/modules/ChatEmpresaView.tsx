@@ -34,6 +34,7 @@ export const ChatEmpresaView: React.FC = () => {
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [memberSearch, setMemberSearch] = useState('');
+  const [selectedNewMemberId, setSelectedNewMemberId] = useState('');
   const [showNewChat, setShowNewChat] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -236,7 +237,7 @@ export const ChatEmpresaView: React.FC = () => {
       <section className="flex min-h-[min(72dvh,720px)] flex-1 overflow-hidden rounded-2xl border border-outline/15 bg-white shadow-sm">
         <aside className={(mobileListOpen ? 'flex' : 'hidden') + ' w-full shrink-0 flex-col border-r border-outline/10 bg-slate-50 md:flex md:w-72'}>
           <div className="border-b border-outline/10 p-4">
-            <button onClick={() => { setShowNewChat(value => !value); setMemberSearch(''); }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-bold text-white hover:brightness-110"><Plus className="h-4 w-4" /> Nuevo chat</button>
+            <button onClick={() => { setShowNewChat(value => !value); setMemberSearch(''); setSelectedNewMemberId(''); }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-bold text-white hover:brightness-110"><Plus className="h-4 w-4" /> Nuevo chat</button>
             <div className="mt-3 flex items-center gap-2 text-xs text-slate-500"><Users className="h-4 w-4" /> {members.length + 1} trabajador(es) habilitados</div>
           </div>
 
@@ -247,11 +248,14 @@ export const ChatEmpresaView: React.FC = () => {
               <input value={memberSearch} onChange={event => setMemberSearch(event.target.value)} placeholder="Buscar nombre, correo o rol…" className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-primary" />
             </div>
             <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
-              {filteredMembers.map(member => <button key={member.user_id} onClick={() => void startConversation(member.user_id)} className="flex w-full flex-col rounded-lg px-3 py-2 text-left hover:bg-blue-50">
-                <span className="text-sm font-semibold text-slate-800">{member.display_name}</span>
-                <span className="text-[11px] text-slate-500">{member.role.replaceAll('_', ' ')} · {member.email}</span>
-              </button>)}
-              {filteredMembers.length === 0 && <p className="px-2 py-3 text-xs text-slate-500">No hay trabajadores que coincidan con la búsqueda.</p>}
+              {filteredMembers.length > 0 ? <>
+                <label htmlFor="amaint-chat-recipient" className="mb-1 block text-xs font-semibold text-slate-600">Selecciona un trabajador</label>
+                <select id="amaint-chat-recipient" value={selectedNewMemberId} onChange={event => setSelectedNewMemberId(event.target.value)} className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15">
+                  <option value="">Elige un trabajador…</option>
+                  {filteredMembers.map(member => <option key={member.user_id} value={member.user_id}>{member.display_name} · {member.role.replaceAll('_', ' ')} · {member.email}</option>)}
+                </select>
+                <button type="button" disabled={!selectedNewMemberId} onClick={() => void startConversation(selectedNewMemberId)} className="mt-2 min-h-11 w-full rounded-lg bg-primary px-3 py-2.5 text-sm font-bold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">Abrir chat privado</button>
+              </> : <p className="px-2 py-3 text-xs text-slate-500">No hay trabajadores que coincidan con la búsqueda.</p>}
             </div>
           </div>}
 
