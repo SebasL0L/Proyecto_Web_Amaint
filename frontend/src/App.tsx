@@ -1568,11 +1568,11 @@ export default function App() {
 
   // Aplicaciones empresariales: mismo shell de AMaint, con retorno al listado de software.
   if (screen === 'application' && session) {
-    return <AppProvider><MainContent onWorkspaceHome={() => setScreen('dashboard')} /></AppProvider>;
+    return <AppProvider userId={session.user.id}><MainContent onWorkspaceHome={() => setScreen('dashboard')} /></AppProvider>;
   }
 
   if (screen === 'admin' && session) {
-    return <AppProvider initialView="administracion-empresa"><MainContent onWorkspaceHome={() => setScreen('dashboard')} /></AppProvider>;
+    return <AppProvider userId={session.user.id} initialView="administracion-empresa"><MainContent onWorkspaceHome={() => setScreen('dashboard')} /></AppProvider>;
   }
 
   if (screen === 'production' && session) {
@@ -1580,7 +1580,7 @@ export default function App() {
   }
 
   if (screen === 'chat' && session) {
-    return <AppProvider initialView="chat-empresa"><MainContent onWorkspaceHome={() => setScreen('dashboard')} /></AppProvider>;
+    return <AppProvider userId={session.user.id} initialView="chat-empresa"><MainContent onWorkspaceHome={() => setScreen('dashboard')} /></AppProvider>;
   }
 
   // Página pública.
