@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { supabase } from '../../lib/supabase';
+import { getDisplayName } from '../../lib/displayName';
 import { QrCode, RefreshCw, Clock, Layers, Menu, X, UserRound, LogOut, Building2, Settings, ChevronRight, ArrowLeft, MessageCircle } from 'lucide-react';
 
 export const Header: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspaceHome }) => {
@@ -22,11 +23,11 @@ export const Header: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspace
       if (!active || !data.user) return;
       const user = data.user;
       setEmail(user.email ?? 'Correo no disponible');
-      setDisplayName(String(user.user_metadata?.full_name || user.email?.split('@')[0] || 'Usuario'));
+      setDisplayName(getDisplayName(user));
       const { data: memberships } = await supabase.from('usuario_empresa').select('empresa_id, rol').eq('usuario_id', user.id).eq('activo', true).limit(1);
       const membership = memberships?.[0];
       if (membership && active) {
-        setRole(String(membership.rol).replaceAll('_', ' '));
+        setRole(({ ADMIN_EMPRESA: 'Administrador de empresa', SUPERVISOR: 'Supervisor de mantenimiento', TECNICO: 'Técnico de mantenimiento', PRODUCCION: 'Producción', JEFATURA: 'Jefatura de planta' } as Record<string, string>)[membership.rol] ?? String(membership.rol));
         const { data: companyData } = await supabase.from('empresa').select('razon_social, nombre_comercial').eq('id', membership.empresa_id).maybeSingle();
         if (active && companyData) setCompany(companyData.nombre_comercial || companyData.razon_social || 'Empresa');
       }
