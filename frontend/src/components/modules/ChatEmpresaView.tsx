@@ -183,7 +183,10 @@ export const ChatEmpresaView: React.FC = () => {
       await loadConversations(userId);
       await openConversation(conversationId);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo iniciar el chat.');
+      const detail = cause && typeof cause === 'object' && 'message' in cause
+        ? String((cause as { message?: unknown }).message ?? '')
+        : cause instanceof Error ? cause.message : '';
+      setError(detail ? 'No se pudo abrir la conversación: ' + detail : 'No se pudo iniciar el chat. Actualiza la página e inténtalo nuevamente.');
     }
   };
 
