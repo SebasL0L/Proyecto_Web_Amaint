@@ -1,6 +1,7 @@
 import React, { FormEvent, useEffect, useRef, useState } from 'react';
 import { Building2, LockKeyhole, MessageCircle, RefreshCw, Send, Wifi, WifiOff } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { getDisplayName } from '../../lib/displayName';
 
 type ChatMessage = {
   id: number;
@@ -44,7 +45,7 @@ export const ChatEmpresaView: React.FC = () => {
         const user = authData.user;
         if (authError || !user) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
 
-        const name = String(user.user_metadata?.full_name || user.email?.split('@')[0] || 'Usuario');
+        const name = getDisplayName(user);
         setUserId(user.id);
         setUserName(name);
 
