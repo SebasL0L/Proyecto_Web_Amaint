@@ -1026,7 +1026,7 @@ const MainContent: React.FC<{ onWorkspaceHome?: () => void }> = ({ onWorkspaceHo
       case 'asignacion-de-ots': return <DemoModule><AsignacionOTsView /></DemoModule>;
       case 'bodega-repuestos': return <DemoModule><BodegaRepuestosView /></DemoModule>;
       case 'sincronizacion-logs':
-        return <PendingDataView title="Actividad y sincronización" description="La sincronización offline y su bitácora persistente están planificadas; esta vista no simula transacciones reales." />;
+        return <DemoModule><SincronizacionLogsView /></DemoModule>;
       case 'kpis-confiabilidad': return <DemoModule><KpisConfiabilidadView /></DemoModule>;
       case 'costos-disponibilidad': return <DemoModule><CostosDisponibilidadView /></DemoModule>;
       case 'simulador-industrial': return <SimuladorIndustrialView />;
