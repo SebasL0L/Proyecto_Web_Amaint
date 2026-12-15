@@ -1481,7 +1481,13 @@ export default function App() {
         let verifiedSession = data.session;
         if (verifiedSession) {
           const { data: verified, error: userError } = await supabase.auth.getUser();
-          if (userError || !verified.user) {
+          // Un error de red no invalida la sesión guardada: permite abrir AMaint
+          // offline si el usuario ya había iniciado sesión en este dispositivo.
+          const isNetworkError = Boolean(userError && (
+            userError.name === 'AuthRetryableFetchError' ||
+            /fetch|network|timeout|connection/i.test(userError.message)
+          ));
+          if ((userError && !isNetworkError) || (!userError && !verified.user)) {
             await supabase.auth.signOut({ scope: 'local' });
             verifiedSession = null;
           }
