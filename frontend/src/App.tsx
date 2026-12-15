@@ -6,7 +6,7 @@ import {
   Menu, X, ShieldCheck, Factory, Settings2, ClipboardList,
   BarChart3, QrCode, Package, Clock3, Users, Zap, Headset,
   Building2, User, LogOut, CreditCard, LayoutDashboard,
-  Mail, Lock, Wrench, Activity, CircleHelp
+  Mail, Lock, Wrench, Activity, CircleHelp, MessageCircle
 } from 'lucide-react';
 
 import { AppProvider, useApp } from './context/AppContext';
