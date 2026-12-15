@@ -108,23 +108,23 @@ export const Sidebar: React.FC = () => {
 
   return (
     <>
-      <aside className="hidden h-[calc(100dvh-72px)] w-[278px] shrink-0 flex-col border-r border-slate-200/80 bg-white shadow-[8px_0_28px_rgba(15,45,85,.035)] md:flex">
-        <div className="border-b border-slate-100 bg-gradient-to-br from-slate-50 via-white to-blue-50/70 px-5 py-5">
-          <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-600/20"><Factory className="h-5 w-5" /></div><div className="min-w-0"><p className="truncate text-sm font-extrabold tracking-tight text-slate-900">{companyName}</p><p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.13em] text-blue-600">Espacio de trabajo</p></div></div>
-          <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-[10px] font-semibold text-blue-800"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{roleNames[role] ?? role.replaceAll('_', ' ')}</div>
+      <aside className="hidden h-[calc(100dvh-72px)] w-[286px] shrink-0 flex-col border-r border-[#17345a] bg-[linear-gradient(180deg,#102b4c_0%,#0b1e36_55%,#09182c_100%)] text-white shadow-[10px_0_32px_rgba(7,20,40,.22)] md:flex">
+        <div className="border-b border-white/10 bg-[radial-gradient(ellipse_at_top_left,rgba(34,153,238,.24),transparent_68%)] px-5 py-6">
+          <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-200/25 bg-gradient-to-br from-blue-500 to-cyan-400 text-white shadow-lg shadow-cyan-950/40"><Factory className="h-5 w-5" /></div><div className="min-w-0"><p className="truncate text-sm font-extrabold tracking-tight text-white">{companyName}</p><p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.16em] text-cyan-200">Centro de operaciones</p></div></div>
+          <div className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-semibold text-emerald-100"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,.12)]" />{roleNames[role] ?? role.replaceAll('_', ' ')}</div>
         </div>
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
           {groups.map(group => (
             <section key={group.title}>
-              <div className="mb-2 flex items-center gap-2 px-3"><span className="h-px w-3 rounded-full bg-blue-500" /><h2 className="text-[10px] font-extrabold tracking-[.16em] text-slate-400">{group.title}</h2></div>
+              <div className="mb-2 flex items-center gap-2 px-3"><span className="h-px w-4 rounded-full bg-cyan-400" /><h2 className="text-[10px] font-extrabold tracking-[.18em] text-slate-400">{group.title}</h2></div>
               <div className="space-y-1.5">
                 {group.items.map(item => {
                   const Icon = item.icon;
                   const active = currentView === item.id;
                   return (
                     <button key={item.id} onClick={() => navigate(item.id)} aria-current={active ? 'page' : undefined}
-                      className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 py-3 text-left text-[13px] transition-all duration-200 ${active ? 'bg-gradient-to-r from-blue-50 to-cyan-50/70 font-bold text-blue-700 shadow-sm ring-1 ring-inset ring-blue-100' : 'text-slate-600 hover:translate-x-0.5 hover:bg-slate-50 hover:text-slate-950'}`}>
-                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition ${active ? 'bg-white text-blue-600 shadow-sm' : 'bg-slate-100/80 text-slate-500 group-hover:bg-white group-hover:text-blue-600'}`}><Icon className="h-4 w-4" /></span><span className="min-w-0 flex-1 truncate">{item.label}</span>{active && <span className="h-1.5 w-1.5 rounded-full bg-blue-600 shadow-[0_0_0_4px_rgba(37,99,235,.10)]" />}
+                      className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 py-3 text-left text-[13px] transition-all duration-200 ${active ? 'bg-gradient-to-r from-blue-500 to-cyan-500 font-bold text-white shadow-lg shadow-blue-950/35 ring-1 ring-inset ring-white/20' : 'text-slate-300 hover:translate-x-0.5 hover:bg-white/10 hover:text-white'}`}>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition ${active ? 'bg-white/20 text-white shadow-inner' : 'bg-white/10 text-slate-400 group-hover:bg-white/15 group-hover:text-cyan-200'}`}><Icon className="h-4 w-4" /></span><span className="min-w-0 flex-1 truncate">{item.label}</span>{active && <span className="h-1.5 w-1.5 rounded-full bg-blue-600 shadow-[0_0_0_4px_rgba(37,99,235,.10)]" />}
                     </button>
                   );
                 })}
@@ -132,8 +132,8 @@ export const Sidebar: React.FC = () => {
             </section>
           ))}
         </nav>
-        <div className="m-3 rounded-2xl border border-blue-100/80 bg-gradient-to-br from-blue-50 via-white to-cyan-50 p-4 text-xs text-slate-500 shadow-sm">
-          <div className="mb-2 flex items-center gap-2 font-extrabold text-slate-800"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white"><Wrench className="h-3.5 w-3.5" /></span> AMaint <span className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700">Activo</span></div>
+        <div className="m-3 rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.03] p-4 text-xs text-slate-300 shadow-inner">
+          <div className="mb-2 flex items-center gap-2 font-extrabold text-white"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 text-white"><Wrench className="h-3.5 w-3.5" /></span> AMaint <span className="ml-auto rounded-full bg-emerald-400/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-200">Activo</span></div>
           Accesos organizados según tu función, área y responsabilidades.
         </div>
       </aside>
@@ -145,7 +145,7 @@ export const Sidebar: React.FC = () => {
           const active = currentView === item.id;
           return (
             <button key={item.id} onClick={() => navigate(item.id)} aria-current={active ? 'page' : undefined}
-              className={`flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-semibold ${active ? 'text-primary' : 'text-slate-500'}`}>
+              className={`flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-semibold ${active ? 'bg-blue-50 text-blue-700' : 'text-slate-500'}`}>
               <Icon className="h-5 w-5" />
               <span className="max-w-full truncate">{item.id === 'mis-ots-dashboard' ? 'Resumen' : item.id === 'reportar-falla' ? 'Incidencia' : item.id === 'jerarquia-de-activos' ? 'Activos' : item.id === 'produccion-industrial' ? 'Producción' : item.id === 'escaner-qr-activos' ? 'Escáner' : 'Chat'}</span>
             </button>
